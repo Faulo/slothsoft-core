@@ -98,8 +98,6 @@ class ClientTest extends TestCase {
         }
         
         $this->assertTrue(extension_loaded('mysqli'), 'The database fixture requires the mysqli extension.');
-        // Check the connection behavior with the same error reporting on every PHP version.
-        error_reporting(E_ALL & ~E_DEPRECATED);
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         $authority = new Authority('db', 'db', 'db');
         Client::setDefaultAuthority($authority);

@@ -237,10 +237,10 @@ final class Storage implements EphemeralStorageInterface {
      * @param ?int $cacheTime
      * @param mixed $data
      * @param mixed $options
-     * @return ?array<mixed>
+     * @return array<array-key, mixed>
      * @throws Exception
      */
-    public static function loadExternalHeader(string $uri, ?int $cacheTime = null, $data = null, $options = null): ?array {
+    public static function loadExternalHeader(string $uri, ?int $cacheTime = null, $data = null, $options = null): array {
         $cacheTime = (int) $cacheTime;
         self::_httpOptions($options);
         $options['method'] = 'HEAD';
@@ -532,12 +532,17 @@ final class Storage implements EphemeralStorageInterface {
         }
         $this->dbmsTable = $this->getDBMSTable();
         
-        if (! $this->dbmsTable->tableExists()) {
+        if (! $this->hasInstalledTable()) {
             $this->install();
-            if ($this->dbmsTable === null || ! $this->dbmsTable->tableExists()) {
+            if (! $this->hasInstalledTable()) {
                 $this->dbmsTable = null;
             }
         }
+    }
+    
+    /** @phpstan-impure */
+    private function hasInstalledTable(): bool {
+        return $this->dbmsTable !== null && $this->dbmsTable->tableExists();
     }
     
     /**

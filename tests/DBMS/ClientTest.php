@@ -3,7 +3,9 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\DBMS;
 
+use mysqli;
 use mysqli_driver;
+use mysqli_result;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\Configuration\ConfigurationRequiredException;
 
@@ -87,6 +89,45 @@ class ClientTest extends TestCase {
             mysqli_report($reportMode);
             Client::clearDefaultAuthority();
         }
+    }
+    
+    /** @runInSeparateProcess */
+    public function testExecuteRecoversAfterServerClosesConnection(): void {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('The MariaDB fixture is unavailable on Windows.');
+        }
+        
+        $this->assertTrue(extension_loaded('mysqli'), 'The database fixture requires the mysqli extension.');
+        // Check the connection behavior with the same error reporting on every PHP version.
+        error_reporting(E_ALL & ~E_DEPRECATED);
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        $authority = new Authority('db', 'db', 'db');
+        Client::setDefaultAuthority($authority);
+        
+        $client = new Client();
+        $this->assertTrue($client->setDatabase('db'), 'Could not select the db database on host db.');
+        $connectionId = $this->getConnectionId($client);
+        $this->assertSame($connectionId, $this->getConnectionId($client));
+        
+        $control = new mysqli($authority->server, $authority->user, $authority->password);
+        $this->assertTrue($control->query('KILL CONNECTION ' . $connectionId));
+        $control->close();
+        
+        $this->assertNotSame($connectionId, $this->getConnectionId($client));
+    }
+    
+    private function getConnectionId(Client $client): int {
+        $result = $client->execute('SELECT CONNECTION_ID(), DATABASE(), @@character_set_connection');
+        $this->assertInstanceOf(mysqli_result::class, $result);
+        $session = $result->fetch_row();
+        $result->free();
+        
+        $this->assertIsArray($session);
+        $this->assertSame('db', $session[1]);
+        $this->assertSame('utf8mb4', $session[2]);
+        $connectionId = (int) $session[0];
+        $this->assertGreaterThan(0, $connectionId);
+        return $connectionId;
     }
     
     /** @runInSeparateProcess */

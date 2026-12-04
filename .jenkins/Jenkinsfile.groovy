@@ -22,6 +22,31 @@ def runComposerTest(def version, def variant) {
 	}
 }
 
+def withTestContainer(def version, def variant, def body) {
+    def php = docker.image("faulo/farah:${version}")
+    if (!isUnix()) {
+        php.inside {
+            body()
+        }
+        return
+    }
+
+    def network = "${env.BUILD_TAG}-php-${version}-${variant}"
+    sh "docker network create ${network}"
+    try {
+        docker.image('mariadb:11.8').withRun("--network ${network} --network-alias db -e MARIADB_RANDOM_ROOT_PASSWORD=1 -e MARIADB_DATABASE=db -e MARIADB_USER=db -e MARIADB_PASSWORD=db") { database ->
+            timeout(time: 1, unit: 'MINUTES') {
+                sh "until docker exec ${database.id} healthcheck.sh --connect --innodb_initialized; do sleep 1; done"
+            }
+            php.inside("--network ${network}") {
+                body()
+            }
+        }
+    } finally {
+        sh "docker network rm ${network}"
+    }
+}
+
 def runLinter() {
 	unstable {
 		exec "composer update --no-interaction --no-progress"
@@ -84,7 +109,7 @@ pipeline {
 										node(label) {
 											ws("${WORKSPACE}/${workspace}") {
                                                 report {
-                                                    docker.image("faulo/farah:${version}").inside {
+                                                    withTestContainer(version, variant) {
                                                         runComposerTest(version, variant)
                                                     }
                                                 }

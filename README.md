@@ -95,6 +95,8 @@ These components are included for historical reasons only. Do not use them for n
 
 Some APIs use global or static process state, especially `ServerEnvironment`, `Configuration`, `Storage`, and file-system/cache helpers. Tests that exercise stateful behavior should isolate side effects with `@runInSeparateProcess`.
 
+The MariaDB integration test expects `db:3306`, with `db` as the database name, user, and password. DDEV and Linux CI provide this service. The integration test skips on Windows.
+
 The local development environment should provide the Composer development extensions. If an optional extension or platform feature is unavailable, affected tests may be skipped or impossible to run locally. Skipped tests should be treated as intentionally skipped unless the task is specifically about test skipping.
 
 Use `.editorconfig` for coding style. Additional formatter or static-analysis tooling may be added later, but none is required right now.

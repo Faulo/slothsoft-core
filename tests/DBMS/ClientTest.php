@@ -92,12 +92,13 @@ class ClientTest extends TestCase {
     }
     
     /** @runInSeparateProcess */
-    public function testExecuteRecoversAfterServerClosesConnection(): void {
+    public function testRecoversAfterServerClosesConnection(): void {
         if (PHP_OS_FAMILY === 'Windows') {
             $this->markTestSkipped('The MariaDB fixture is unavailable on Windows.');
         }
         
         $this->assertTrue(extension_loaded('mysqli'), 'The database fixture requires the mysqli extension.');
+        error_reporting(E_ALL);
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         $authority = new Authority('db', 'db', 'db');
         Client::setDefaultAuthority($authority);
@@ -109,9 +110,13 @@ class ClientTest extends TestCase {
         
         $control = new mysqli($authority->server, $authority->user, $authority->password);
         $this->assertTrue($control->query('KILL CONNECTION ' . $connectionId));
-        $control->close();
+        $recoveredConnectionId = $this->getConnectionId($client);
+        $this->assertNotSame($connectionId, $recoveredConnectionId);
         
-        $this->assertNotSame($connectionId, $this->getConnectionId($client));
+        $this->assertTrue($control->query('KILL CONNECTION ' . $recoveredConnectionId));
+        $this->assertTrue($client->setDatabase('db'));
+        $control->close();
+        $this->assertNotSame($recoveredConnectionId, $this->getConnectionId($client));
     }
     
     private function getConnectionId(Client $client): int {

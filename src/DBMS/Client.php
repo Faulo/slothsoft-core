@@ -166,10 +166,17 @@ final class Client {
     }
     
     /**
+     * Check whether the current connection responds.
+     */
+    private function ping(): bool {
+        return self::runWithMysqliReportingOff(fn(): bool => @$this->sqli->query('DO 1') === true);
+    }
+    
+    /**
      * @return bool
      */
     protected function connect(): bool {
-        if ($this->connected and $this->sqli->ping()) {
+        if ($this->connected and $this->ping()) {
             return true;
         }
         if (! $this->reconnect()) {

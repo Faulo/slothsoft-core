@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.4] - 2026-12-05
+
+### Fixed
+
+- Replace the DBMS client's deprecated MySQLi ping and recover closed connections under strict MySQLi reporting.
+
 ## [1.16.3] - 2026-11-22
 
 ### Fixed
@@ -759,7 +765,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.16.3...HEAD
+[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.16.4...HEAD
+[1.16.4]: https://github.com/Faulo/slothsoft-core/compare/1.16.3...1.16.4
 [1.16.3]: https://github.com/Faulo/slothsoft-core/compare/1.16.2...1.16.3
 [1.16.2]: https://github.com/Faulo/slothsoft-core/compare/1.16.1...1.16.2
 [1.16.1]: https://github.com/Faulo/slothsoft-core/compare/1.16.0...1.16.1

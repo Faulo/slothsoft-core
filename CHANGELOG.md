@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-06
+
 ### Added
 
 - Add float, nullable float, and nullable integer sanitizers, optional token allow-lists, and optional nested array field sanitizers with memoized defaults.
@@ -777,7 +779,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.16.4...HEAD
+[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.0...HEAD
+[1.17.0]: https://github.com/Faulo/slothsoft-core/compare/1.16.4...1.17.0
 [1.16.4]: https://github.com/Faulo/slothsoft-core/compare/1.16.3...1.16.4
 [1.16.3]: https://github.com/Faulo/slothsoft-core/compare/1.16.2...1.16.3
 [1.16.2]: https://github.com/Faulo/slothsoft-core/compare/1.16.1...1.16.2

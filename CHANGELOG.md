@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add float, nullable float, and nullable integer sanitizers, optional token allow-lists, and optional nested array field sanitizers with memoized defaults.
+- Recognize hexadecimal input in numeric sanitizers. Leading zeros are decimal, and floating-point underflow yields zero.
+- Allow an optional string transformation closure in the string sanitizer.
+- Sanitize and memoize string, filename, and token defaults on first use.
+
+### Fixed
+
+- Coerce complete numbers in the integer sanitizer and truncate decimals toward zero. Use the configured default for malformed, unsupported, or out-of-range values.
+- Use the configured default for arrays and objects without string conversion in the string and filename sanitizers.
+
 ## [1.16.4] - 2026-12-05
 
 ### Fixed

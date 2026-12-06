@@ -4,21 +4,28 @@ declare(strict_types = 1);
 namespace Slothsoft\Core\IO\Sanitizer;
 
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
-/**
- * FileNameSanitizerTest
- *
- * @see FileNameSanitizer
- *
- * @todo auto-generated
- */
 final class FileNameSanitizerTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(FileNameSanitizer::class), "Failed to load class 'Slothsoft\Core\IO\Sanitizer\FileNameSanitizer'!");
+    public function testSanitizesStringsAndStringableObjectsAsFilenames(): void {
+        $sanitizer = new FileNameSanitizer('fallback');
+        $stringable = new class() {
+            public function __toString(): string {
+                return ' report: July?.pdf ';
+            }
+        };
+        
+        $this->assertSame('report - July.pdf', $sanitizer->apply(' report: July?.pdf '));
+        $this->assertSame('report - July.pdf', $sanitizer->apply($stringable));
+    }
+    
+    public function testUsesSanitizedDefaultForEmptyFilenamesAndUnsupportedValues(): void {
+        $sanitizer = new FileNameSanitizer(' fallback?.txt ');
+        
+        $this->assertSame('fallback.txt', $sanitizer->getDefault());
+        $this->assertSame('fallback.txt', $sanitizer->apply('?!<>'));
+        $this->assertSame('fallback.txt', $sanitizer->apply(['report.pdf']));
+        $this->assertSame('fallback.txt', $sanitizer->apply(new stdClass()));
     }
 }

@@ -8,11 +8,19 @@ final class ArraySanitizer implements SanitizerInterface {
     /** @var array<mixed> */
     private array $default;
     
+    /** @var array<array-key, mixed>|null */
+    private ?array $sanitizedDefault = null;
+    
+    /** @var array<string, SanitizerInterface>|null */
+    private ?array $fields;
+    
     /**
      * @param array<mixed> $default
+     * @param array<string, SanitizerInterface>|null $fields Sanitizers for declared fields. Null accepts the entire array.
      */
-    public function __construct(array $default = []) {
+    public function __construct(array $default = [], ?array $fields = null) {
         $this->default = $default;
+        $this->fields = $fields;
     }
     
     /**
@@ -20,13 +28,31 @@ final class ArraySanitizer implements SanitizerInterface {
      * @return array<mixed>
      */
     public function apply($value): array {
-        return is_array($value) ? $value : $this->getDefault();
+        return is_array($value) ? $this->sanitizeFields($value) : $this->getDefault();
     }
     
     /**
      * @return array<mixed>
      */
     public function getDefault(): array {
-        return $this->default;
+        return $this->sanitizedDefault ??= $this->sanitizeFields($this->default);
+    }
+    
+    /**
+     * @param array<array-key, mixed> $values
+     * @return array<array-key, mixed>
+     */
+    private function sanitizeFields(array $values): array {
+        if (! isset($this->fields)) {
+            return $values;
+        }
+        
+        $result = [];
+        foreach ($values as $name => $value) {
+            if (isset($this->fields[$name])) {
+                $result[$name] = $this->fields[$name]->apply($value);
+            }
+        }
+        return $result;
     }
 }

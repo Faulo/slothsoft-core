@@ -15,12 +15,13 @@ final class IntegerSanitizer implements SanitizerInterface {
     }
     
     /**
+     * Converts a complete numeric value to an integer, truncating toward zero.
+     *
      * @param mixed $value
      * @return int
      */
     public function apply($value): int {
-        $value = filter_var((string) $value, FILTER_SANITIZE_NUMBER_INT);
-        return $value === '' ? $this->getDefault() : (int) $value;
+        return NumericSanitizerInput::toInteger($value) ?? $this->getDefault();
     }
     
     /**

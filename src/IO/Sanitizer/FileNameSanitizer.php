@@ -3,17 +3,18 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\IO\Sanitizer;
 
+use Closure;
 use Slothsoft\Core\FileSystem;
 
 final class FileNameSanitizer implements SanitizerInterface {
     
-    private string $default;
+    private StringSanitizer $satinizer;
     
     /**
      * @param string $default
      */
     public function __construct(string $default = '') {
-        $this->default = $default;
+        $this->satinizer = new StringSanitizer($default, Closure::fromCallable([FileSystem::class, 'filenameSanitize']));
     }
     
     /**
@@ -21,14 +22,13 @@ final class FileNameSanitizer implements SanitizerInterface {
      * @return string
      */
     public function apply($value): string {
-        $value = FileSystem::filenameSanitize((string) $value);
-        return $value === '' ? $this->getDefault() : $value;
+        return $this->satinizer->apply($value);
     }
     
     /**
      * @return string
      */
     public function getDefault(): string {
-        return $this->default;
+        return $this->satinizer->getDefault();
     }
 }

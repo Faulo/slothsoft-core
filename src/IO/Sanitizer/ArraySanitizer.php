@@ -15,6 +15,9 @@ final class ArraySanitizer implements SanitizerInterface {
     private ?array $fields;
     
     /**
+     * Missing declared fields are passed to their sanitizer as null, recursively.
+     * Unknown fields are discarded when a field map is configured.
+     *
      * @param array<mixed> $default
      * @param array<string, SanitizerInterface>|null $fields Sanitizers for declared fields. Null accepts the entire array.
      */
@@ -48,10 +51,8 @@ final class ArraySanitizer implements SanitizerInterface {
         }
         
         $result = [];
-        foreach ($values as $name => $value) {
-            if (isset($this->fields[$name])) {
-                $result[$name] = $this->fields[$name]->apply($value);
-            }
+        foreach ($this->fields as $name => $sanitizer) {
+            $result[$name] = $sanitizer->apply($values[$name] ?? null);
         }
         return $result;
     }

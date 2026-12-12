@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-13
+
+### Fixed
+
+- Populate every declared `ArraySanitizer` field, recursively passing missing fields through their sanitizer with `null`. Sanitize configured array defaults through the same field map while retaining default memoization.
+
 ## [1.17.0] - 2026-12-06
 
 ### Added
@@ -779,7 +785,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.0...HEAD
+[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.1...HEAD
+[1.17.1]: https://github.com/Faulo/slothsoft-core/compare/1.17.0...1.17.1
 [1.17.0]: https://github.com/Faulo/slothsoft-core/compare/1.16.4...1.17.0
 [1.16.4]: https://github.com/Faulo/slothsoft-core/compare/1.16.3...1.16.4
 [1.16.3]: https://github.com/Faulo/slothsoft-core/compare/1.16.2...1.16.3

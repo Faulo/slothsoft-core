@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\DBMS;
 
+use SensitiveParameter;
+
 /**
  * Legacy DBMS connection credentials value object.
  *
@@ -14,7 +16,7 @@ final class Authority {
     public function __construct(
         public string $server,
         public string $user,
-        #[\SensitiveParameter] public string $password
+        #[SensitiveParameter] public string $password
     ) {
     }
 }

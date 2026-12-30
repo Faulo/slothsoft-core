@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Core;
 
 use Exception;
+use SensitiveParameter;
 
 /**
  * Legacy Source RCON client for querying and executing remote server commands.
@@ -65,7 +66,7 @@ class RCon {
      * @param mixed $port
      * @param mixed $password
      */
-    public function __construct($ip, $port, #[\SensitiveParameter] $password) {
+    public function __construct($ip, $port, #[SensitiveParameter] $password) {
         $this->ip = $ip;
         $this->port = $port;
         $this->requestId = 0;

@@ -6,6 +6,7 @@ namespace Slothsoft\Core;
 use BadMethodCallException;
 use DOMDocument;
 use Exception;
+use SensitiveParameter;
 use Slothsoft\Core\Calendar\Seconds;
 use w3c\XMLHttpRequestEventTarget;
 
@@ -145,7 +146,7 @@ final class XMLHttpRequest implements \w3c\XMLHttpRequest {
      * @param ?string $password
      * @return void
      */
-    public function open(string $method, string $url, bool $async = true, ?string $user = null, #[\SensitiveParameter] ?string $password = null): void {
+    public function open(string $method, string $url, bool $async = true, ?string $user = null, #[SensitiveParameter] ?string $password = null): void {
         $this->method = $method;
         $this->url = $url;
         $this->async = $async;

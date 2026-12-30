@@ -6,7 +6,7 @@ namespace Slothsoft\Core\XML;
 use DOMDocument;
 use DOMElement;
 use DOMNodeList;
-use Ds\Vector;
+use Ds\Seq;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\Traits\DOMWriterDocumentFromElementTrait;
 
@@ -75,27 +75,19 @@ final class LeanElement implements DOMWriterInterface {
      * @return LeanElement
      */
     public static function createOneFromArray(string $tag, array $attributes, iterable $children = []): LeanElement {
-        return new LeanElement($tag, $attributes, $children instanceof Vector ? $children : new Vector($children));
+        return new LeanElement($tag, $attributes, $children instanceof Seq
+            ? $children
+            : new Seq($children));
     }
     
-    private string $tag;
-    
-    /** @var array<mixed> */
-    private array $attributes;
-    
-    /** @var Vector<LeanElement> */
-    private Vector $children;
-    
     /**
-     *
-     * @param string $tag
      * @param array<mixed> $attributes
-     * @param Vector<LeanElement> $children
      */
-    private function __construct(string $tag, array $attributes, Vector $children) {
-        $this->tag = $tag;
-        $this->attributes = $attributes;
-        $this->children = $children;
+    private function __construct(
+        private string $tag,
+        private array $attributes,
+        private Seq $children
+    ) {
     }
     
     /**
@@ -218,6 +210,6 @@ final class LeanElement implements DOMWriterInterface {
     public function __unserialize(array $data): void {
         $this->tag = (string) ($data[0] ?? '');
         $this->attributes = (array) ($data[1] ?? []);
-        $this->children = new Vector((array) ($data[2] ?? []));
+        $this->children = new Seq((array) ($data[2] ?? []));
     }
 }

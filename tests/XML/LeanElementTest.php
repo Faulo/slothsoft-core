@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\XML;
 
+use Ds\Seq;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -12,8 +13,34 @@ use PHPUnit\Framework\TestCase;
  */
 class LeanElementTest extends TestCase {
     
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(LeanElement::class), "Failed to load class 'Slothsoft\Core\XML\LeanElement'!");
+    public function testSuppliedSequenceRemainsSharedWhenAppendingChildren(): void {
+        $first = LeanElement::createOneFromArray('first', []);
+        $second = LeanElement::createOneFromArray('second', []);
+        $children = new Seq([$first]);
+        $parent = LeanElement::createOneFromArray('root', [], $children);
+        $parent->appendChild($second);
+        
+        $this->assertSame($children, $parent->getChildren());
+        $this->assertSame([$first, $second], $children->toArray());
+    }
+    
+    public function testIterableChildrenKeepTheirOrderAndSerializedArrayFormat(): void {
+        $first = LeanElement::createOneFromArray('first', []);
+        $second = LeanElement::createOneFromArray('second', []);
+        $children = static function () use ($first, $second): iterable {
+            yield 'key' => $first;
+            yield 'key' => $second;
+        };
+        $parent = LeanElement::createOneFromArray('root', [], $children());
+        $data = ['root', [], [$first, $second]];
+        $this->assertSame($data, $parent->__serialize());
+        
+        $restored = LeanElement::createOneFromArray('empty', []);
+        $restored->__unserialize($data);
+        $this->assertSame([$first, $second], [...$restored->getChildren()]);
+        $xml = $restored->toDocument()->saveXML();
+        $this->assertIsString($xml);
+        $this->assertXmlStringEqualsXmlString('<root><first/><second/></root>', $xml);
     }
     
     public function testThatTagGetsSerialized(): void {

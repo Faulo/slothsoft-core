@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.3] - 2026-12-30
+
+### Changed
+
+- Require `php-ds/php-ds` 2.x. `LeanElement` now stores children in `Ds\Seq` instead of `Ds\Vector`. Its public methods still accept and return iterables, and serialized trees retain their array format.
+
 ## [1.17.2] - 2026-12-30
 
 ### Changed
@@ -796,7 +802,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.2...HEAD
+[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.3...HEAD
+[1.17.3]: https://github.com/Faulo/slothsoft-core/compare/1.17.2...1.17.3
 [1.17.2]: https://github.com/Faulo/slothsoft-core/compare/1.17.1...1.17.2
 [1.17.1]: https://github.com/Faulo/slothsoft-core/compare/1.17.0...1.17.1
 [1.17.0]: https://github.com/Faulo/slothsoft-core/compare/1.16.4...1.17.0

@@ -120,3 +120,5 @@ composer require slothsoft/core
 ## Requirements
 
 See `composer.json` for required PHP extensions and optional development extensions.
+
+The `php-ds/php-ds` polyfill provides DS v2 without a native extension. If you have `ext-ds` 1.x installed, upgrade it to 2.x or disable it before installing this package.

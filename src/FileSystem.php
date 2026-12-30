@@ -180,7 +180,8 @@ abstract class FileSystem {
                             $dataDoc = $tmpNode->ownerDocument;
                         }
                         if ($tmpNode->firstChild instanceof DOMElement) {
-                            $retNode = $tmpNode->removeChild($tmpNode->firstChild) ?: null;
+                            $retNode = $tmpNode->removeChild($tmpNode->firstChild)
+                                ?: null;
                         }
                     }
                 }
@@ -251,11 +252,14 @@ abstract class FileSystem {
                         $attr['path'] = $path;
                         $attr['id'] = 'id-' . md5($path);
                         $attr['name'] = $name;
-                        $attr['title'] = isset($attr['ext']) ? substr($attr['name'], 0, -(1 + strlen($attr['ext']))) : $attr['name'];
+                        $attr['title'] = isset($attr['ext'])
+                            ? substr($attr['name'], 0, -(1 + strlen($attr['ext'])))
+                            : $attr['name'];
                         foreach ($attr as $key => $val) {
                             $val = (string) $val;
                             if (! mb_check_encoding($val, 'UTF-8')) {
-                                $val = mb_convert_encoding($val, 'UTF-8', 'UTF-8') ?: $val;
+                                $val = mb_convert_encoding($val, 'UTF-8', 'UTF-8')
+                                    ?: $val;
                             }
                             $retNode->setAttribute($key, $val);
                         }
@@ -278,7 +282,9 @@ abstract class FileSystem {
     }
     
     public static function webpath(string $fileName, bool $absolute = true): string {
-        return $absolute ? str_replace(DIRECTORY_SEPARATOR, '/', substr($fileName, strlen($_SERVER['DOCUMENT_ROOT']))) : str_replace(DIRECTORY_SEPARATOR, '/', substr($fileName, strlen(dirname($_SERVER['SCRIPT_FILENAME']) . '/')));
+        return $absolute
+            ? str_replace(DIRECTORY_SEPARATOR, '/', substr($fileName, strlen($_SERVER['DOCUMENT_ROOT'])))
+            : str_replace(DIRECTORY_SEPARATOR, '/', substr($fileName, strlen(dirname($_SERVER['SCRIPT_FILENAME']) . '/')));
     }
     
     public static function size(string $fileName): ?int {
@@ -293,13 +299,17 @@ abstract class FileSystem {
     
     public static function free(string $fileName): ?float {
         $space = disk_free_space($fileName);
-        return is_float($space) ? $space : null;
+        return is_float($space)
+            ? $space
+            : null;
     }
     
     public static function mime(string $fileName): ?string {
         $fInfo = new FInfo(FILEINFO_MIME_TYPE);
         @$ret = $fInfo->file($fileName);
-        return is_string($ret) ? $ret : null;
+        return is_string($ret)
+            ? $ret
+            : null;
     }
     
     public static function extension(string $fileName): string {
@@ -314,7 +324,9 @@ abstract class FileSystem {
         } elseif ($file = self::lookupFile($fileName)) {
             $time = strtotime($file->DateLastModified);
         }
-        return $time === false ? null : $time;
+        return $time === false
+            ? null
+            : $time;
     }
     
     public static function maketime(string $fileName): ?int {
@@ -325,7 +337,9 @@ abstract class FileSystem {
         } elseif ($file = self::lookupFile($fileName)) {
             $time = strtotime($file->DateLastModified);
         }
-        return $time === false ? null : $time;
+        return $time === false
+            ? null
+            : $time;
     }
     
     /** Looks up the Windows filesystem automation object for a path. */
@@ -335,7 +349,9 @@ abstract class FileSystem {
         }
         if (is_readable($fileName)) {
             $com = new COM('Scripting.FileSystemObject');
-            return is_file($fileName) ? $com->GetFile($fileName) : $com->GetFolder($fileName);
+            return is_file($fileName)
+                ? $com->GetFile($fileName)
+                : $com->GetFolder($fileName);
         }
         $parent = dirname($fileName);
         if ($parent !== $fileName && ($folder = self::lookupFile($parent))) {
@@ -356,7 +372,7 @@ abstract class FileSystem {
     
     public static function filenameEncode(string $filename, bool $removeRoot = false): string {
         if ($removeRoot) {
-            if (strpos($filename, ServerEnvironment::getRootDirectory()) === 0) {
+            if (str_starts_with($filename, ServerEnvironment::getRootDirectory())) {
                 $filename = substr($filename, strlen(ServerEnvironment::getRootDirectory()));
             }
         }
@@ -388,11 +404,14 @@ abstract class FileSystem {
         ];
         $filename = str_replace($notAllowed, $toReplace, $filename);
         $filename = htmlentities($filename, ENT_QUOTES, 'UTF-8');
-        $filename = preg_replace('~&([a-z]{1,2})(acute|cedil|circ|grave|lig|orn|ring|slash|th|tilde|uml);~iu', '$1', $filename) ?: $filename;
+        $filename = preg_replace('~&([a-z]{1,2})(acute|cedil|circ|grave|lig|orn|ring|slash|th|tilde|uml);~iu', '$1', $filename)
+            ?: $filename;
         $filename = html_entity_decode($filename, ENT_QUOTES, 'UTF-8');
-        $filename = mb_convert_encoding($filename, 'UTF-8', 'UTF-8') ?: $filename;
+        $filename = mb_convert_encoding($filename, 'UTF-8', 'UTF-8')
+            ?: $filename;
         $filename = str_replace($notAllowed, $toReplace, $filename);
-        $filename = preg_replace('~\s+~iu', ' ', $filename) ?: $filename;
+        $filename = preg_replace('~\s+~iu', ' ', $filename)
+            ?: $filename;
         $filename = trim($filename);
         return $filename;
     }
@@ -421,7 +440,9 @@ abstract class FileSystem {
             
             [$start, $length] = $range ?? [0, $size];
             self::seekFile($handle, $start);
-            http_response_code($range === null ? 200 : 206);
+            http_response_code($range === null
+                ? 200
+                : 206);
             if ($range !== null) {
                 $end = $start + ($length - 1);
                 header("Content-Range: bytes $start-$end/$size");
@@ -456,15 +477,21 @@ abstract class FileSystem {
         }
         if ($matches[1] === '') {
             $length = min(self::parseUnsignedDecimal($matches[2]) ?? $size, $size);
-            return $length === 0 ? [] : [$size - $length, $length];
+            return $length === 0
+                ? []
+                : [$size - $length, $length];
         }
         $start = self::parseUnsignedDecimal($matches[1]);
         if ($start === null || $start >= $size) {
             return [];
         }
         $lastByte = $size - 1;
-        $end = $matches[2] === '' ? $lastByte : min(self::parseUnsignedDecimal($matches[2]) ?? $lastByte, $lastByte);
-        return $end < $start ? [] : [$start, $end - $start + 1];
+        $end = $matches[2] === ''
+            ? $lastByte
+            : min(self::parseUnsignedDecimal($matches[2]) ?? $lastByte, $lastByte);
+        return $end < $start
+            ? []
+            : [$start, $end - $start + 1];
     }
     
     private static function parseUnsignedDecimal(string $digits): ?int {
@@ -483,15 +510,21 @@ abstract class FileSystem {
     /** @param mixed $value */
     private static function parseByteCount($value): ?int {
         if (is_int($value)) {
-            return $value >= 0 ? $value : null;
+            return $value >= 0
+                ? $value
+                : null;
         }
         if (is_float($value)) {
             $limit = (float) PHP_INT_MAX + 1.0;
-            return $value >= 0 && $value < $limit && floor($value) === $value ? (int) $value : null;
+            return $value >= 0 && $value < $limit && floor($value) === $value
+                ? (int) $value
+                : null;
         }
         if (is_string($value)) {
             $value = self::parseUnsignedDecimal($value);
-            return $value >= 0 ? $value : null;
+            return $value >= 0
+                ? $value
+                : null;
         }
         return null;
     }
@@ -818,8 +851,8 @@ abstract class FileSystem {
         if (@$doc->loadHTMLFile($sourceURI)) {
             $xpath = new DOMXPath($doc);
             if ($uri = $xpath->evaluate(sprintf('string(%s)', $linkQuery))) {
-                if (strpos($uri, '://') === false) {
-                    if (strpos($uri, './') === 0) {
+                if (! str_contains($uri, '://')) {
+                    if (str_starts_with($uri, './')) {
                         $uri = substr($uri, 2);
                     }
                     $uri = sprintf('%s://%s%s%s', $sourceParam['scheme'] ?? 'http', $sourceParam['host'] ?? '', $sourceParam['path'] ?? '', $uri);
@@ -944,7 +977,9 @@ abstract class FileSystem {
     
     /** Determines whether a command is available on the command line. */
     public static function commandExists(string $command): bool {
-        $which = PHP_OS === 'WINNT' ? "where $command 2>NUL" : "command -v $command 2>/dev/null";
+        $which = PHP_OS === 'WINNT'
+            ? "where $command 2>NUL"
+            : "command -v $command 2>/dev/null";
         return exec($which) !== '';
     }
 }

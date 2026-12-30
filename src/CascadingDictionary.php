@@ -1,13 +1,12 @@
 <?php
-/** @noinspection PhpElementIsNotAvailableInCurrentPhpVersionInspection */
 declare(strict_types = 1);
 
 namespace Slothsoft\Core;
 
 use ArrayAccess;
 use ArrayIterator;
+use Closure;
 use IteratorAggregate;
-use ReturnTypeWillChange;
 use Traversable;
 
 /**
@@ -19,50 +18,32 @@ final class CascadingDictionary implements ArrayAccess, IteratorAggregate {
     /** @var array<mixed> */
     private array $values = [];
     
-    /** @var callable(string, string): int */
-    private $comparer;
+    /** @var Closure(string, string): int */
+    private readonly Closure $comparer;
     
-    /**
-     */
     public function __construct() {
-        $this->comparer = function (string $a, string $b): int {
-            return strlen($b) - strlen($a);
-        };
+        $this->comparer = static fn(string $a, string $b): int => strlen($b) <=> strlen($a);
     }
     
-    /**
-     * @param mixed $offset
-     * @return bool
-     */
-    public function offsetExists($offset): bool {
+    public function offsetExists(mixed $offset): bool {
         foreach (array_keys($this->values) as $key) {
-            if (strpos($offset, $key) === 0) {
+            if (str_starts_with($offset, (string) $key)) {
                 return true;
             }
         }
         return false;
     }
     
-    #[ReturnTypeWillChange]
-    /**
-     * @param mixed $offset
-     * @return mixed
-     */
-    public function &offsetGet($offset) {
+    public function &offsetGet(mixed $offset): mixed {
         foreach (array_keys($this->values) as $key) {
-            if (strpos($offset, $key) === 0) {
+            if (str_starts_with($offset, (string) $key)) {
                 return $this->values[$key];
             }
         }
         return $this->values[$offset];
     }
     
-    /**
-     * @param mixed $offset
-     * @param mixed $value
-     * @return void
-     */
-    public function offsetSet($offset, $value): void {
+    public function offsetSet(mixed $offset, mixed $value): void {
         if (! is_string($offset)) {
             trigger_error('CascadingDictionary requires keys to be strings!', E_USER_WARNING);
             return;
@@ -72,11 +53,7 @@ final class CascadingDictionary implements ArrayAccess, IteratorAggregate {
         uksort($this->values, $this->comparer);
     }
     
-    /**
-     * @param mixed $offset
-     * @return void
-     */
-    public function offsetUnset($offset): void {
+    public function offsetUnset(mixed $offset): void {
         unset($this->values[$offset]);
     }
     

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Core;
 
 use DomainException;
+use GdImage;
 
 /**
  * Legacy image conversion, resizing, thumbnail, and optimization facade.
@@ -66,7 +67,7 @@ final class Image {
         $height = max(1, (int) ($spriteHeight * $rows));
         $ret = imagepng(imagecreatetruecolor($width, $height), $destFile, 9);
         if ($ret and $imageList) {
-            self::addSprite($destFile, $imageList, $spriteWidth, $spriteHeight);
+            return self::addSprite($destFile, $imageList, $spriteWidth, $spriteHeight);
         }
         return $ret;
     }
@@ -81,14 +82,21 @@ final class Image {
     public static function addSprite($destFile, array $sourceFileList, $spriteWidth = null, $spriteHeigh = null): bool {
         $destInfo = self::imageInfo($destFile);
         $destImage = self::createFromFile($destFile);
+        if ($destImage === false) {
+            return false;
+        }
         imagealphablending($destImage, true);
         foreach ($sourceFileList as $index => $sourceFile) {
             $sourceFile = (string) $sourceFile;
             if ($sourceFile) {
                 $sourceInfo = self::imageInfo($sourceFile);
                 
-                $width = $spriteWidth === null ? $sourceInfo['width'] : $spriteWidth;
-                $height = $spriteHeigh === null ? $sourceInfo['height'] : $spriteHeigh;
+                $width = $spriteWidth === null
+                    ? $sourceInfo['width']
+                    : $spriteWidth;
+                $height = $spriteHeigh === null
+                    ? $sourceInfo['height']
+                    : $spriteHeigh;
                 
                 $x = $width * $index;
                 $y = 0;
@@ -97,8 +105,10 @@ final class Image {
                     $y += $height;
                 }
                 $sourceImage = self::createFromFile($sourceFile);
+                if ($sourceImage === false) {
+                    return false;
+                }
                 imagecopy($destImage, $sourceImage, $x, $y, 0, 0, $sourceInfo['width'], $sourceInfo['height']);
-                imagedestroy($sourceImage);
             }
         }
         return imagepng($destImage, $destFile, 9);
@@ -123,29 +133,25 @@ final class Image {
     
     /**
      * @param mixed $file
-     * @return mixed A GD resource on PHP 7.4, GdImage on PHP 8+, or false on load failure.
+     * @return GdImage|false False on load failure.
      * @throws DomainException
      */
-    public static function createFromFile($file) {
+    public static function createFromFile($file): GdImage|false {
         $size = getimagesize($file);
         if ($size === false) {
             throw new DomainException('Cannot read image dimensions.');
         }
-        switch ($size['mime']) {
-            case 'image/jpeg':
-                return imagecreatefromjpeg($file); // jpeg file
-            case 'image/gif':
-                return imagecreatefromgif($file); // gif file
-            case 'image/png':
-                return imagecreatefrompng($file); // png file
-            default:
-                throw new DomainException(sprintf('MIME TYPE NOT SUPPORTED: "%s"', basename($file)));
-        }
+        return match ($size['mime']) {
+            'image/jpeg' => imagecreatefromjpeg($file),
+            'image/gif' => imagecreatefromgif($file),
+            'image/png' => imagecreatefrompng($file),
+            default => throw new DomainException(sprintf('MIME TYPE NOT SUPPORTED: "%s"', basename($file)))
+        };
     }
     
     /**
-     * @param mixed $image_source GD resource on PHP 7.4 or GdImage on PHP 8+.
-     * @param mixed $new_image GD resource on PHP 7.4 or GdImage on PHP 8+.
+     * @param GdImage $image_source
+     * @param GdImage $new_image
      * @return void
      * @throws DomainException
      */
@@ -175,26 +181,26 @@ final class Image {
      * @param mixed $y
      * @param mixed $new_width
      * @param mixed $new_height
-     * @return mixed A GD resource on PHP 7.4, GdImage on PHP 8+, or false on load failure.
+     * @return GdImage|false False on load failure.
      * @throws DomainException
      */
-    public static function splitImage($file, $x, $y, $new_width, $new_height) {
+    public static function splitImage($file, $x, $y, $new_width, $new_height): GdImage|false {
         $pic = self::createFromFile($file);
+        if ($pic === false) {
+            return false;
+        }
         $new_image = imagecreatetruecolor($new_width, $new_height);
         self::setTransparency($pic, $new_image);
         $originaltransparentcolor = imagecolortransparent($pic);
-        if ($originaltransparentcolor > -1) {
-            $transparentcolor = imagecolorsforindex($pic, $originaltransparentcolor);
-        }
         imagecopyresized($new_image, $pic, 0, 0, $x, $y, $new_width, $new_height, $new_width, $new_height);
         if ($originaltransparentcolor > -1) {
+            $transparentcolor = imagecolorsforindex($pic, $originaltransparentcolor);
             $newtransparentcolor = imagecolorallocate($new_image, $transparentcolor['red'], $transparentcolor['green'], $transparentcolor['blue']);
             if ($newtransparentcolor === false) {
                 throw new DomainException('Cannot allocate transparency color.');
             }
             imagecolortransparent($new_image, $newtransparentcolor);
         }
-        imagedestroy($pic);
         return $new_image;
     }
     

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Raise the minimum PHP version from 7.4 to 8.2.
+- Redact password arguments in stack traces for DBMS authority creation, RCon construction and XMLHttpRequest opening.
+
+### Fixed
+
+- Return false from sprite creation, sprite updates and image splitting when GD cannot decode an image with a recognized header.
+
 ## [1.17.1] - 2026-12-13
 
 ### Fixed

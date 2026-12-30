@@ -8,17 +8,10 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
 
 final class StringWriterFromDOMWriter implements StringWriterInterface {
     
-    private DOMWriterInterface $source;
-    
-    /**
-     * @param DOMWriterInterface $source
-     */
-    public function __construct(DOMWriterInterface $source) {
-        $this->source = $source;
+    public function __construct(private readonly DOMWriterInterface $source) {
     }
     
     /**
-     * @return string
      * @throws \RuntimeException
      */
     public function toString(): string {

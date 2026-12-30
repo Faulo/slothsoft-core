@@ -9,7 +9,7 @@ use Slothsoft\Core\IO\Writable\ChunkWriterInterface;
 
 final class ChunkWriterFromChunkWriterDelegate implements ChunkWriterInterface {
     
-    private Closure $delegate;
+    private readonly Closure $delegate;
     
     private ?ChunkWriterInterface $result = null;
     
@@ -17,7 +17,7 @@ final class ChunkWriterFromChunkWriterDelegate implements ChunkWriterInterface {
      * @param callable(): ChunkWriterInterface $delegate
      */
     public function __construct(callable $delegate) {
-        $this->delegate = Closure::fromCallable($delegate);
+        $this->delegate = $delegate(...);
     }
     
     /**
@@ -28,10 +28,6 @@ final class ChunkWriterFromChunkWriterDelegate implements ChunkWriterInterface {
     }
     
     private function getWriter(): ChunkWriterInterface {
-        if ($this->result === null) {
-            $this->result = ($this->delegate)();
-            assert($this->result instanceof ChunkWriterInterface, "ChunkWriterFromChunkWriterDelegate must return ChunkWriterInterface!");
-        }
-        return $this->result;
+        return $this->result ??= ($this->delegate)();
     }
 }

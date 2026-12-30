@@ -5,18 +5,13 @@ namespace Slothsoft\Core\IO\Sanitizer;
 
 final class FloatSanitizer implements SanitizerInterface {
     
-    private float $default;
-    
-    public function __construct(float $default = 0.0) {
-        $this->default = $default;
+    public function __construct(private readonly float $default = 0.0) {
     }
     
     /**
      * Validates a complete floating-point value.
-     *
-     * @param mixed $value
      */
-    public function apply($value): float {
+    public function apply(mixed $value): float {
         return NumericSanitizerInput::toFloat($value) ?? $this->getDefault();
     }
     

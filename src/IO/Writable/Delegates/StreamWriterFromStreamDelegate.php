@@ -9,7 +9,7 @@ use Slothsoft\Core\IO\Writable\StreamWriterInterface;
 
 final class StreamWriterFromStreamDelegate implements StreamWriterInterface {
     
-    private Closure $delegate;
+    private readonly Closure $delegate;
     
     private ?StreamInterface $result = null;
     
@@ -17,17 +17,10 @@ final class StreamWriterFromStreamDelegate implements StreamWriterInterface {
      * @param callable(): StreamInterface $delegate
      */
     public function __construct(callable $delegate) {
-        $this->delegate = Closure::fromCallable($delegate);
+        $this->delegate = $delegate(...);
     }
     
-    /**
-     * @return StreamInterface
-     */
     public function toStream(): StreamInterface {
-        if ($this->result === null) {
-            $this->result = ($this->delegate)();
-            assert($this->result instanceof StreamInterface, "StreamWriterFromStreamDelegate must return StreamInterface!");
-        }
-        return $this->result;
+        return $this->result ??= ($this->delegate)();
     }
 }

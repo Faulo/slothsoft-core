@@ -10,17 +10,10 @@ use Slothsoft\Core\IO\Writable\StreamWriterInterface;
 
 final class ChunkWriterFromStreamWriter implements ChunkWriterInterface {
     
-    private StreamWriterInterface $source;
-    
-    private int $chunkSize;
-    
-    /**
-     * @param StreamWriterInterface $source
-     * @param int $chunkSize
-     */
-    public function __construct(StreamWriterInterface $source, int $chunkSize = Memory::ONE_KILOBYTE) {
-        $this->source = $source;
-        $this->chunkSize = $chunkSize;
+    public function __construct(
+        private readonly StreamWriterInterface $source,
+        private readonly int $chunkSize = Memory::ONE_KILOBYTE
+    ) {
     }
     
     /**

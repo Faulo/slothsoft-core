@@ -8,7 +8,7 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
 
 final class StringWriterFromStringDelegate implements StringWriterInterface {
     
-    private Closure $delegate;
+    private readonly Closure $delegate;
     
     private ?string $result = null;
     
@@ -16,17 +16,10 @@ final class StringWriterFromStringDelegate implements StringWriterInterface {
      * @param callable(): string $delegate
      */
     public function __construct(callable $delegate) {
-        $this->delegate = Closure::fromCallable($delegate);
+        $this->delegate = $delegate(...);
     }
     
-    /**
-     * @return string
-     */
     public function toString(): string {
-        if ($this->result === null) {
-            $this->result = ($this->delegate)();
-            assert(is_string($this->result), "StringWriterFromStringDelegate must return string!");
-        }
-        return $this->result;
+        return $this->result ??= ($this->delegate)();
     }
 }

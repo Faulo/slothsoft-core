@@ -10,18 +10,9 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
 
 final class StreamWriterFromStringWriter implements StreamWriterInterface {
     
-    private StringWriterInterface $source;
-    
-    /**
-     * @param StringWriterInterface $source
-     */
-    public function __construct(StringWriterInterface $source) {
-        $this->source = $source;
+    public function __construct(private readonly StringWriterInterface $source) {
     }
     
-    /**
-     * @return StreamInterface
-     */
     public function toStream(): StreamInterface {
         return new LazyStringWriterStream($this->source);
     }

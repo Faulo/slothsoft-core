@@ -21,7 +21,9 @@ final class StreamWrapperRegistrar implements StreamWrapperInterface {
     
     private static function getFactoryByUrl(string $url): ?StreamWrapperFactoryInterface {
         $scheme = parse_url($url, PHP_URL_SCHEME);
-        return $scheme ? self::getFactoryByScheme($scheme) : null;
+        return $scheme
+            ? self::getFactoryByScheme($scheme)
+            : null;
     }
     
     /**
@@ -49,7 +51,9 @@ final class StreamWrapperRegistrar implements StreamWrapperInterface {
     
     public function url_stat(string $url, int $flags) {
         $factory = self::getFactoryByUrl($url);
-        return $factory ? $factory->statUrl($url, $flags) : false;
+        return $factory
+            ? $factory->statUrl($url, $flags)
+            : false;
     }
     
     private ?StreamWrapperInterface $stream = null;
@@ -84,20 +88,15 @@ final class StreamWrapperRegistrar implements StreamWrapperInterface {
             return false;
         }
         
-        switch ($mode[0]) {
-            case 'r':
-            case 'w':
-            case 'x':
-            case 'c':
-                $this->stream->stream_seek(0, SEEK_SET);
-                break;
-            case 'a':
-                $this->stream->stream_seek(0, SEEK_END);
-                break;
-            default:
-                return false;
+        $whence = match ($mode[0] ?? '') {
+            'r', 'w', 'x', 'c' => SEEK_SET,
+            'a' => SEEK_END,
+            default => null
+        };
+        if ($whence === null) {
+            return false;
         }
-        
+        $this->stream->stream_seek(0, $whence);
         return true;
     }
     

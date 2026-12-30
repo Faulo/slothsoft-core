@@ -112,7 +112,7 @@ final class MimeTypeDictionary {
      * @return bool
      */
     public static function isXml(string $type): bool {
-        return $type === 'application/xml' or substr($type, -4) === '+xml';
+        return $type === 'application/xml' or str_ends_with($type, '+xml');
     }
     
     /**
@@ -128,6 +128,6 @@ final class MimeTypeDictionary {
      * @return bool
      */
     public static function isText(string $type): bool {
-        return $type === 'application/javascript' or $type === 'application/json' or substr($type, 0, 5) === 'text/' or self::isXml($type);
+        return $type === 'application/javascript' or $type === 'application/json' or str_starts_with($type, 'text/') or self::isXml($type);
     }
 }

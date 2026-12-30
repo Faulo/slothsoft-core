@@ -10,18 +10,9 @@ use SplFileInfo;
 
 final class FileWriterFromStringWriter implements FileWriterInterface {
     
-    private StringWriterInterface $source;
-    
-    /**
-     * @param StringWriterInterface $source
-     */
-    public function __construct(StringWriterInterface $source) {
-        $this->source = $source;
+    public function __construct(private readonly StringWriterInterface $source) {
     }
     
-    /**
-     * @return SplFileInfo
-     */
     public function toFile(): SplFileInfo {
         return FileInfoFactory::createFromString($this->source->toString());
     }

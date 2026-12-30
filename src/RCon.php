@@ -65,7 +65,7 @@ class RCon {
      * @param mixed $port
      * @param mixed $password
      */
-    public function __construct($ip, $port, $password) {
+    public function __construct($ip, $port, #[\SensitiveParameter] $password) {
         $this->ip = $ip;
         $this->port = $port;
         $this->requestId = 0;

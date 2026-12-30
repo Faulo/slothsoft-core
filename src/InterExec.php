@@ -166,7 +166,7 @@ class InterExec {
     public function is_running() {
         if (is_resource($this->process_handle)) {
             $stat = proc_get_status($this->process_handle);
-            return $stat !== false && ! (! $stat['running'] || $stat['signaled'] || $stat['stopped']);
+            return $stat['running'] && ! $stat['signaled'] && ! $stat['stopped'];
         }
         return false;
     }
@@ -303,7 +303,8 @@ class InterExec {
                         $data = $this->fire('input', array(
                             $lastBuffer
                         ));
-                        fwrite($this->pipes[self::STDIN], $data ?: PHP_EOL);
+                        fwrite($this->pipes[self::STDIN], $data
+                            ?: PHP_EOL);
                         fflush($this->pipes[self::STDIN]);
                         $lastBuffer = '';
                     }
@@ -339,7 +340,9 @@ class InterExec {
         foreach (($this->pipes ?? []) as $pipe)
             fclose($pipe);
         $this->pipes = null;
-        $this->return = is_resource($this->process_handle) ? proc_close($this->process_handle) : -1;
+        $this->return = is_resource($this->process_handle)
+            ? proc_close($this->process_handle)
+            : -1;
         $this->process_handle = null;
         
         // calculate time taken so far

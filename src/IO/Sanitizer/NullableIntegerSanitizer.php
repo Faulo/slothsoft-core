@@ -5,18 +5,13 @@ namespace Slothsoft\Core\IO\Sanitizer;
 
 final class NullableIntegerSanitizer implements SanitizerInterface {
     
-    private ?int $default;
-    
-    public function __construct(?int $default = null) {
-        $this->default = $default;
+    public function __construct(private readonly ?int $default = null) {
     }
     
     /**
      * Converts a complete numeric value to an integer, truncating toward zero.
-     *
-     * @param mixed $value
      */
-    public function apply($value): ?int {
+    public function apply(mixed $value): ?int {
         return NumericSanitizerInput::toInteger($value) ?? $this->getDefault();
     }
     

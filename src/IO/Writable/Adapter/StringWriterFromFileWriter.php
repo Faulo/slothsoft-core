@@ -9,17 +9,10 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
 
 final class StringWriterFromFileWriter implements StringWriterInterface {
     
-    private FileWriterInterface $source;
-    
-    /**
-     * @param FileWriterInterface $source
-     */
-    public function __construct(FileWriterInterface $source) {
-        $this->source = $source;
+    public function __construct(private readonly FileWriterInterface $source) {
     }
     
     /**
-     * @return string
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
      */

@@ -10,18 +10,9 @@ use Slothsoft\Core\IO\Writable\StreamWriterInterface;
 
 final class StreamWriterFromFileWriter implements StreamWriterInterface {
     
-    private FileWriterInterface $source;
-    
-    /**
-     * @param FileWriterInterface $source
-     */
-    public function __construct(FileWriterInterface $source) {
-        $this->source = $source;
+    public function __construct(private readonly FileWriterInterface $source) {
     }
     
-    /**
-     * @return StreamInterface
-     */
     public function toStream(): StreamInterface {
         return new LazyFileWriterStream($this->source);
     }

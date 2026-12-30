@@ -3,20 +3,19 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\IO\Sanitizer;
 
+use Stringable;
+
 /** @internal */
 final class NumericSanitizerInput {
     
     /**
      * Converts hexadecimal literals and leaves decimal strings for validation.
-     *
-     * @param mixed $value
-     * @return int|float|string|null
      */
-    private static function normalize($value) {
+    private static function normalize(mixed $value): int|float|string|null {
         if (is_int($value) || is_float($value)) {
             return $value;
         }
-        if (is_bool($value) || (is_object($value) && method_exists($value, '__toString'))) {
+        if (is_bool($value) || $value instanceof Stringable) {
             $value = (string) $value;
         }
         if (! is_string($value)) {
@@ -26,13 +25,14 @@ final class NumericSanitizerInput {
         $value = trim($value, " \t\n\r\v\f");
         if (preg_match('/\A([+-]?)0[xX]([0-9a-fA-F]+)\z/', $value, $matches)) {
             $number = hexdec($matches[2]);
-            return $matches[1] === '-' ? -$number : $number;
+            return $matches[1] === '-'
+                ? -$number
+                : $number;
         }
         return $value;
     }
     
-    /** @param mixed $value */
-    public static function toInteger($value): ?int {
+    public static function toInteger(mixed $value): ?int {
         $value = self::normalize($value);
         if (is_string($value)) {
             if (! is_numeric($value)) {
@@ -46,7 +46,9 @@ final class NumericSanitizerInput {
             return $value;
         }
         if (is_float($value)) {
-            $value = $value < 0.0 ? ceil($value) : floor($value);
+            $value = $value < 0.0
+                ? ceil($value)
+                : floor($value);
             if ($value >= PHP_INT_MIN && $value < -(float) PHP_INT_MIN) {
                 return (int) $value;
             }
@@ -54,11 +56,12 @@ final class NumericSanitizerInput {
         return null;
     }
     
-    /** @param mixed $value */
-    public static function toFloat($value): ?float {
+    public static function toFloat(mixed $value): ?float {
         $value = self::normalize($value);
         if (is_float($value)) {
-            return is_finite($value) ? $value : null;
+            return is_finite($value)
+                ? $value
+                : null;
         }
         if (is_int($value)) {
             return (float) $value;

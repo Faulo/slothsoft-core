@@ -54,7 +54,8 @@ final class WebCrawler {
         $ret[] = $this->url;
         $ret[] = '';
         foreach ($this->linkList as $url => $res) {
-            $ret[] = $res ?: sprintf('SKIP	wrong domain	%s', $url);
+            $ret[] = $res
+                ?: sprintf('SKIP	wrong domain	%s', $url);
         }
         return implode(PHP_EOL, $ret);
     }
@@ -97,7 +98,7 @@ final class WebCrawler {
                 ]):
                     $this->linkList[$url] = sprintf('OK	header		%s', $url);
                     if ($header['status'] === 200) {
-                        if (strpos($header['content-type'], 'text/html') === 0 or strpos($header['content-type'], 'application/xhtml+xml') === 0) {
+                        if (str_starts_with($header['content-type'], 'text/html') or str_starts_with($header['content-type'], 'application/xhtml+xml')) {
                             if ($doc = Storage::loadExternalDocument($url, $this->maxTime, null, [
                                 'followRedirects' => false
                             ])) {
@@ -167,7 +168,7 @@ final class WebCrawler {
         }
         if (isset($data['path'])) {
             // my_dump([$data['path'], $parentData['path']]);
-            if (substr($data['path'], 0, 1) !== '/') {
+            if (! str_starts_with($data['path'], '/')) {
                 if (strlen($parentData['path'])) {
                     $path = explode('/', $parentData['path']);
                     $val = array_pop($path);
@@ -219,6 +220,8 @@ final class WebCrawler {
         if (! isset($this->linkList[$ret])) {
             $this->linkList[$ret] = null;
         }
-        return $success ? $ret : '';
+        return $success
+            ? $ret
+            : '';
     }
 }

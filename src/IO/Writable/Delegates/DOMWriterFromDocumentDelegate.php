@@ -11,7 +11,7 @@ use Slothsoft\Core\IO\Writable\Traits\DOMWriterElementFromDocumentTrait;
 final class DOMWriterFromDocumentDelegate implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    private Closure $delegate;
+    private readonly Closure $delegate;
     
     private ?DOMDocument $result = null;
     
@@ -19,17 +19,10 @@ final class DOMWriterFromDocumentDelegate implements DOMWriterInterface {
      * @param callable(): DOMDocument $delegate
      */
     public function __construct(callable $delegate) {
-        $this->delegate = Closure::fromCallable($delegate);
+        $this->delegate = $delegate(...);
     }
     
-    /**
-     * @return DOMDocument
-     */
     public function toDocument(): DOMDocument {
-        if ($this->result === null) {
-            $this->result = ($this->delegate)();
-            assert($this->result instanceof DOMDocument, "DOMWriterFromDocumentDelegate must return DOMDocument!");
-        }
-        return $this->result;
+        return $this->result ??= ($this->delegate)();
     }
 }

@@ -9,13 +9,7 @@ use Symfony\Component\Process\Process;
 
 final class ChunkWriterFromProcess implements ChunkWriterInterface {
     
-    private Process $process;
-    
-    /**
-     * @param Process $process
-     */
-    public function __construct(Process $process) {
-        $this->process = $process;
+    public function __construct(private readonly Process $process) {
     }
     
     /**

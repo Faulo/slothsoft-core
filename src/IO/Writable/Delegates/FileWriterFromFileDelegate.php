@@ -9,7 +9,7 @@ use SplFileInfo;
 
 final class FileWriterFromFileDelegate implements FileWriterInterface {
     
-    private Closure $delegate;
+    private readonly Closure $delegate;
     
     private ?SplFileInfo $result = null;
     
@@ -17,17 +17,10 @@ final class FileWriterFromFileDelegate implements FileWriterInterface {
      * @param callable(): SplFileInfo $delegate
      */
     public function __construct(callable $delegate) {
-        $this->delegate = Closure::fromCallable($delegate);
+        $this->delegate = $delegate(...);
     }
     
-    /**
-     * @return SplFileInfo
-     */
     public function toFile(): SplFileInfo {
-        if ($this->result === null) {
-            $this->result = ($this->delegate)();
-            assert($this->result instanceof SplFileInfo, "FileWriterFromFileDelegate must return SplFileInfo!");
-        }
-        return $this->result;
+        return $this->result ??= ($this->delegate)();
     }
 }

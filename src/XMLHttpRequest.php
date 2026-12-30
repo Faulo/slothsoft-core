@@ -145,7 +145,7 @@ final class XMLHttpRequest implements \w3c\XMLHttpRequest {
      * @param ?string $password
      * @return void
      */
-    public function open(string $method, string $url, bool $async = true, ?string $user = null, ?string $password = null): void {
+    public function open(string $method, string $url, bool $async = true, ?string $user = null, #[\SensitiveParameter] ?string $password = null): void {
         $this->method = $method;
         $this->url = $url;
         $this->async = $async;
@@ -178,7 +178,9 @@ final class XMLHttpRequest implements \w3c\XMLHttpRequest {
         $this->ssl = $this->urlParam['scheme'] === 'https';
         
         if (! $this->urlParam['port']) {
-            $this->urlParam['port'] = $this->ssl ? 443 : 80;
+            $this->urlParam['port'] = $this->ssl
+                ? 443
+                : 80;
         }
         
         /*
@@ -320,16 +322,12 @@ final class XMLHttpRequest implements \w3c\XMLHttpRequest {
             curl_setopt($ch, CURLOPT_COOKIEJAR, $this->cookieFile);
         }
         
-        // Get the response and close the channel.
+        // Get the response.
         $res = curl_exec($ch);
         if ($err = curl_error($ch)) {
             throw new Exception(__CLASS__ . 'Exception:' . PHP_EOL . $err . PHP_EOL . print_r(curl_getinfo($ch), true));
         }
         $bodyPos = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        if (PHP_VERSION_ID < 80000) {
-            // Note: This function has no effect. Prior to PHP 8.0.0, this function was used to close the resource. 
-            curl_close($ch);
-        }
         
         if (is_string($res)) {
             // $bodyPos = strpos($res, self::NEWLINE . self::NEWLINE);
@@ -384,23 +382,26 @@ final class XMLHttpRequest implements \w3c\XMLHttpRequest {
             }
             
             $toCharset = 'UTF-8';
-            $fromCharset = $this->_responseCharset ?: strtoupper(mb_detect_encoding($this->responseText) ?: 'UTF-8'); // 'ISO-8859-1'
+            $fromCharset = $this->_responseCharset
+                ?: strtoupper(mb_detect_encoding($this->responseText)
+                    ?: 'UTF-8'); // 'ISO-8859-1'
             
             if ($toCharset !== $fromCharset) {
-                $this->responseText = mb_convert_encoding($this->responseText, $toCharset, $fromCharset) ?: $this->responseText;
+                $this->responseText = mb_convert_encoding($this->responseText, $toCharset, $fromCharset)
+                    ?: $this->responseText;
             }
             
-            if (substr($this->responseText, 0, 3) === $this->utf8BOM) {
+            if (str_starts_with($this->responseText, $this->utf8BOM)) {
                 $this->responseText = substr($this->responseText, 3);
             }
             
             // parse HTML/XML response body
             try {
                 $isXML = false;
-                if (strpos($this->_responseType ?? '', 'html') !== false) {
+                if (str_contains($this->_responseType ?? '', 'html')) {
                     $isXML = true;
                 }
-                if (strpos($this->_responseType ?? '', 'xml') !== false) {
+                if (str_contains($this->_responseType ?? '', 'xml')) {
                     $isXML = true;
                 }
                 if ($isXML) {
@@ -413,7 +414,8 @@ final class XMLHttpRequest implements \w3c\XMLHttpRequest {
                         $this->responseXML->loadXML($xml, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_PARSEHUGE);
                         // my_dump($this->responseXML->saveXML());
                         if (! $this->responseXML->documentElement) {
-                            $html = mb_convert_encoding($this->responseText, $fromCharset, $toCharset) ?: $this->responseText;
+                            $html = mb_convert_encoding($this->responseText, $fromCharset, $toCharset)
+                                ?: $this->responseText;
                             // $html = preg_replace('/\<!--+.*?-+-\>/s', '', $html); //kommentare rausnehmen, wer braucht die schon
                             // nicht-konforme "--" aus kommentaren entfernen
                             $matchList = [];

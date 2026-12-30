@@ -8,13 +8,7 @@ use RuntimeException;
 
 final class Psr7StreamWrapper implements StreamWrapperInterface {
     
-    private StreamInterface $stream;
-    
-    /**
-     * @param StreamInterface $stream
-     */
-    public function __construct(StreamInterface $stream) {
-        $this->stream = $stream;
+    public function __construct(private readonly StreamInterface $stream) {
     }
     
     /**
@@ -24,70 +18,48 @@ final class Psr7StreamWrapper implements StreamWrapperInterface {
         return [];
     }
     
-    /**
-     * @return bool
-     */
     public function stream_eof(): bool {
         return $this->stream->eof();
     }
     
-    /**
-     * @param int $offset
-     * @param int $whence
-     * @return int
-     */
     public function stream_seek(int $offset, int $whence = SEEK_SET): int {
         try {
             $this->stream->seek($offset, $whence);
             return 0;
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             return -1;
         }
     }
     
-    /**
-     * @param int $count
-     * @return string|false
-     */
-    public function stream_read(int $count) {
+    public function stream_read(int $count): string|false {
         try {
             return $this->stream->read($count);
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             return false;
         }
     }
     
-    /**
-     * @param string $data
-     * @return int|false
-     */
-    public function stream_write(string $data) {
+    public function stream_write(string $data): int|false {
         try {
             return $this->stream->write($data);
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             return false;
         }
     }
     
-    /**
-     * @return int|false
-     */
-    public function stream_tell() {
+    public function stream_tell(): int|false {
         try {
             return $this->stream->tell();
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             return false;
         }
     }
     
-    /**
-     * @return bool
-     */
     public function stream_close(): bool {
         try {
             $this->stream->close();
             return true;
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             return false;
         }
     }

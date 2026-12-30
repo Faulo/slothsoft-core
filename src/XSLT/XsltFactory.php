@@ -70,8 +70,6 @@ final class XsltFactory {
     ];
     
     /**
-     * @param string $xsltVersion
-     * @param string $processorId
      * @return void
      */
     public static function setProcessorForVersion(string $xsltVersion, string $processorId) {
@@ -79,17 +77,12 @@ final class XsltFactory {
         self::$versionMapping[$xsltVersion] = $processorId;
     }
     
-    /**
-     * @param string $xsltVersion
-     * @return string
-     */
     public static function getProcessorForVersion(string $xsltVersion): string {
         self::assertIsValidVersion($xsltVersion);
         return self::$versionMapping[$xsltVersion];
     }
     
     /**
-     * @param string $processorId
      * @param array<mixed> $config
      * @return void
      */
@@ -99,7 +92,6 @@ final class XsltFactory {
     }
     
     /**
-     * @param string $processorId
      * @return array<mixed>
      */
     public static function getConfigurationForProcessor(string $processorId): array {
@@ -122,8 +114,6 @@ final class XsltFactory {
     }
     
     /**
-     * @param float $xsltVersion
-     * @return AdapterInterface
      * @throws DomainException
      */
     public static function createAdapter(float $xsltVersion): AdapterInterface {
@@ -131,45 +121,29 @@ final class XsltFactory {
         $processorId = self::getProcessorForVersion($xsltVersion);
         $config = self::getConfigurationForProcessor($processorId);
         
-        switch ($processorId) {
-            case self::PROCESSOR_PHP:
-                return new XsltProcessorAdapter();
-            case self::PROCESSOR_LIBXML:
-                return new CliAdapter($config['path'], self::PROCESSOR_LIBXML_ARGS);
-            case self::PROCESSOR_EXSELT:
-                return new CliAdapter($config['path'], self::PROCESSOR_EXSELT_ARGS);
-            case self::PROCESSOR_SAXON8:
-                return new CliAdapter($config['path'], self::PROCESSOR_SAXON8_ARGS);
-            case self::PROCESSOR_SAXON9:
-                return new CliAdapter($config['path'], self::PROCESSOR_SAXON9_ARGS);
-            case self::PROCESSOR_SAXONC:
-                return new SaxonProcessorAdapter();
-        }
-        
-        throw new DomainException("XSLT processor '$processorId' is not supported by this implementation.");
+        return match ($processorId) {
+            self::PROCESSOR_PHP => new XsltProcessorAdapter(),
+            self::PROCESSOR_LIBXML => new CliAdapter($config['path'], self::PROCESSOR_LIBXML_ARGS),
+            self::PROCESSOR_EXSELT => new CliAdapter($config['path'], self::PROCESSOR_EXSELT_ARGS),
+            self::PROCESSOR_SAXON8 => new CliAdapter($config['path'], self::PROCESSOR_SAXON8_ARGS),
+            self::PROCESSOR_SAXON9 => new CliAdapter($config['path'], self::PROCESSOR_SAXON9_ARGS),
+            self::PROCESSOR_SAXONC => new SaxonProcessorAdapter(),
+            default => throw new DomainException("XSLT processor '$processorId' is not supported by this implementation.")
+        };
     }
     
     /**
-     * @param mixed $input
-     * @return InputInterface
      * @throws DomainException
      */
-    public static function createInput($input): InputInterface {
-        switch (true) {
-            case is_string($input):
-                return new FileInput(FileInfoFactory::createFromPath($input));
-            case $input instanceof DOMDocument:
-                return new DocumentInput($input);
-            case $input instanceof DOMWriterInterface:
-                return new DocumentInput($input->toDocument());
-            case $input instanceof SplFileInfo:
-                return new FileInput($input);
-            case $input instanceof FileWriterInterface:
-                return new FileInput($input->toFile());
-            case is_object($input):
-                throw new DomainException("input class not supported: " . get_class($input));
-            default:
-                throw new DomainException("input type not supported: " . gettype($input));
-        }
+    public static function createInput(mixed $input): InputInterface {
+        return match (true) {
+            is_string($input) => new FileInput(FileInfoFactory::createFromPath($input)),
+            $input instanceof DOMDocument => new DocumentInput($input),
+            $input instanceof DOMWriterInterface => new DocumentInput($input->toDocument()),
+            $input instanceof SplFileInfo => new FileInput($input),
+            $input instanceof FileWriterInterface => new FileInput($input->toFile()),
+            is_object($input) => throw new DomainException("input class not supported: " . $input::class),
+            default => throw new DomainException("input type not supported: " . gettype($input))
+        };
     }
 }

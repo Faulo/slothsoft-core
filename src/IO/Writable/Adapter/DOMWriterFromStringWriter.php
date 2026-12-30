@@ -12,26 +12,13 @@ use Slothsoft\Core\IO\Writable\Traits\DOMWriterElementFromDocumentTrait;
 final class DOMWriterFromStringWriter implements DOMWriterInterface {
     use DOMWriterElementFromDocumentTrait;
     
-    private StringWriterInterface $source;
-    
-    private ?string $documentURI;
-    
-    private bool $isHtml;
-    
-    /**
-     * @param StringWriterInterface $source
-     * @param ?string $documentURI
-     * @param bool $isHtml
-     */
-    public function __construct(StringWriterInterface $source, ?string $documentURI = null, bool $isHtml = false) {
-        $this->source = $source;
-        $this->documentURI = $documentURI;
-        $this->isHtml = $isHtml;
+    public function __construct(
+        private readonly StringWriterInterface $source,
+        private readonly ?string $documentURI = null,
+        private readonly bool $isHtml = false
+    ) {
     }
     
-    /**
-     * @return DOMDocument
-     */
     public function toDocument(): DOMDocument {
         $document = DOMHelper::parseDocument($this->source->toString(), $this->isHtml);
         

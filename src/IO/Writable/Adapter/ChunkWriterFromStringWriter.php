@@ -9,13 +9,7 @@ use Slothsoft\Core\IO\Writable\StringWriterInterface;
 
 final class ChunkWriterFromStringWriter implements ChunkWriterInterface {
     
-    private StringWriterInterface $source;
-    
-    /**
-     * @param StringWriterInterface $source
-     */
-    public function __construct(StringWriterInterface $source) {
-        $this->source = $source;
+    public function __construct(private readonly StringWriterInterface $source) {
     }
     
     /**

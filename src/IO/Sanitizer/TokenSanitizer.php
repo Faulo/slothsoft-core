@@ -5,32 +5,27 @@ namespace Slothsoft\Core\IO\Sanitizer;
 
 final class TokenSanitizer implements SanitizerInterface {
     
-    /** @var array<mixed> */
-    private array $default;
-    
     /** @var array<array-key, mixed>|null */
     private ?array $sanitizedDefault = null;
-    
-    /** @var list<string>|null */
-    private ?array $allowedTokens;
     
     /**
      * @param array<mixed> $default
      * @param list<string>|null $allowedTokens Exact string matches. Null accepts all tokens.
      */
-    public function __construct(array $default = [], ?array $allowedTokens = null) {
-        $this->default = $default;
-        $this->allowedTokens = $allowedTokens;
+    public function __construct(
+        private readonly array $default = [],
+        private readonly ?array $allowedTokens = null
+    ) {
     }
     
     /**
-     * @param mixed $value
      * @return array<mixed>
      */
-    public function apply($value): array {
+    public function apply(mixed $value): array {
         if (is_string($value)) {
             $result = [];
-            foreach ((preg_split('~\s+~', $value) ?: []) as $val) {
+            foreach ((preg_split('~\s+~', $value)
+                ?: []) as $val) {
                 $val = trim($val);
                 if (strlen($val)) {
                     $result[] = $val;

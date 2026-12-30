@@ -11,24 +11,16 @@ use Slothsoft\Core\IO\Writable\StreamWriterInterface;
 
 final class StreamWriterFromChunkWriter implements StreamWriterInterface {
     
-    private ChunkWriterInterface $source;
-    
-    private bool $canLoadAllChunks;
-    
-    /**
-     * @param ChunkWriterInterface $source
-     * @param bool $canLoadAllChunks
-     */
-    public function __construct(ChunkWriterInterface $source, bool $canLoadAllChunks = true) {
-        $this->source = $source;
-        $this->canLoadAllChunks = $canLoadAllChunks;
+    public function __construct(
+        private readonly ChunkWriterInterface $source,
+        private readonly bool $canLoadAllChunks = true
+    ) {
     }
     
-    /**
-     * @return StreamInterface
-     */
     public function toStream(): StreamInterface {
-        return $this->canLoadAllChunks ? new PersistentGeneratorStream($this->source) : new OneTimeGeneratorStream($this->source);
+        return $this->canLoadAllChunks
+            ? new PersistentGeneratorStream($this->source)
+            : new OneTimeGeneratorStream($this->source);
     }
 }
 

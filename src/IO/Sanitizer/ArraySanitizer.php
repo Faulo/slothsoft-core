@@ -5,14 +5,8 @@ namespace Slothsoft\Core\IO\Sanitizer;
 
 final class ArraySanitizer implements SanitizerInterface {
     
-    /** @var array<mixed> */
-    private array $default;
-    
     /** @var array<array-key, mixed>|null */
     private ?array $sanitizedDefault = null;
-    
-    /** @var array<string, SanitizerInterface>|null */
-    private ?array $fields;
     
     /**
      * Missing declared fields are passed to their sanitizer as null, recursively.
@@ -21,17 +15,19 @@ final class ArraySanitizer implements SanitizerInterface {
      * @param array<mixed> $default
      * @param array<string, SanitizerInterface>|null $fields Sanitizers for declared fields. Null accepts the entire array.
      */
-    public function __construct(array $default = [], ?array $fields = null) {
-        $this->default = $default;
-        $this->fields = $fields;
+    public function __construct(
+        private readonly array $default = [],
+        private readonly ?array $fields = null
+    ) {
     }
     
     /**
-     * @param mixed $value
      * @return array<mixed>
      */
-    public function apply($value): array {
-        return is_array($value) ? $this->sanitizeFields($value) : $this->getDefault();
+    public function apply(mixed $value): array {
+        return is_array($value)
+            ? $this->sanitizeFields($value)
+            : $this->getDefault();
     }
     
     /**

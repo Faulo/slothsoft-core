@@ -8,13 +8,7 @@ use Slothsoft\Core\IO\Writable\ChunkWriterInterface;
 
 final class ChunkWriterFromGenerator implements ChunkWriterInterface {
     
-    private Generator $generator;
-    
-    /**
-     * @param Generator $generator
-     */
-    public function __construct(Generator $generator) {
-        $this->generator = $generator;
+    public function __construct(private readonly Generator $generator) {
     }
     
     /**

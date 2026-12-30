@@ -15,30 +15,18 @@ use SplFileInfo;
  */
 final class FileInput implements InputInterface {
     
-    private SplFileInfo $content;
-    
     private ?DOMDocument $contentDocument = null;
     
-    /**
-     * @param SplFileInfo $input
-     */
-    public function __construct(SplFileInfo $input) {
-        $this->content = $input;
+    public function __construct(private readonly SplFileInfo $input) {
     }
     
-    /**
-     * @return SplFileInfo
-     */
     public function toFile(): SplFileInfo {
-        return $this->content;
+        return $this->input;
     }
     
-    /**
-     * @return DOMDocument
-     */
     public function toDocument(): DOMDocument {
         if ($this->contentDocument === null) {
-            $this->contentDocument = DOMHelper::loadDocument((string) $this->content);
+            $this->contentDocument = DOMHelper::loadDocument((string) $this->input);
         }
         return $this->contentDocument;
     }

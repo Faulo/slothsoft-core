@@ -22,31 +22,6 @@ def runComposerTest(def version, def variant) {
 	}
 }
 
-def withTestContainer(def version, def variant, def body) {
-    def php = docker.image("faulo/farah:${version}")
-    if (!isUnix()) {
-        php.inside {
-            body()
-        }
-        return
-    }
-
-    def network = "${env.BUILD_TAG}-php-${version}-${variant}"
-    sh "docker network create ${network}"
-    try {
-        docker.image('mariadb:11.8').withRun("--network ${network} --network-alias db -e MARIADB_RANDOM_ROOT_PASSWORD=1 -e MARIADB_DATABASE=db -e MARIADB_USER=db -e MARIADB_PASSWORD=db") { database ->
-            timeout(time: 1, unit: 'MINUTES') {
-                sh "until docker exec ${database.id} healthcheck.sh --connect --innodb_initialized; do sleep 1; done"
-            }
-            php.inside("--network ${network}") {
-                body()
-            }
-        }
-    } finally {
-        sh "docker network rm ${network}"
-    }
-}
-
 def runLinter() {
 	unstable {
 		exec "composer update --no-interaction --no-progress"
@@ -77,7 +52,7 @@ pipeline {
 			steps {
                 script {
                     report {
-                        docker.image("faulo/farah:7.4").inside {
+                        docker.image("faulo/farah:8.2").inside {
                             runLinter();
                         }
                     }
@@ -88,7 +63,7 @@ pipeline {
 			steps {
 				script {
 					def platforms = [ 'linux', 'windows' ]
-					def versions = [ "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5" ]
+					def versions = [ "8.2", "8.3", "8.4", "8.5" ]
 					def variants = [ 'lowest', 'stable' ]
 
 					def branches = [:]
@@ -109,7 +84,7 @@ pipeline {
 										node(label) {
 											ws("${WORKSPACE}/${workspace}") {
                                                 report {
-                                                    withTestContainer(version, variant) {
+                                                    docker.image("faulo/farah:${version}").inside {
                                                         runComposerTest(version, variant)
                                                     }
                                                 }

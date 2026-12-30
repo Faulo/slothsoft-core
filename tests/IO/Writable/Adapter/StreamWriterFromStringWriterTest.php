@@ -4,21 +4,21 @@ declare(strict_types = 1);
 namespace Slothsoft\Core\IO\Writable\Adapter;
 
 use PHPUnit\Framework\TestCase;
+use Slothsoft\Core\IO\Writable\StringWriterInterface;
 
 /**
  * StreamWriterFromStringWriterTest
  *
  * @see StreamWriterFromStringWriter
- *
- * @todo auto-generated
  */
 final class StreamWriterFromStringWriterTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(StreamWriterFromStringWriter::class), "Failed to load class 'Slothsoft\Core\IO\Writable\Adapter\StreamWriterFromStringWriter'!");
+    public function testReadsStringOnceAcrossPartialReads(): void {
+        $source = $this->createMock(StringWriterInterface::class);
+        $source->expects($this->once())->method('toString')->willReturn('hello');
+        $writer = new StreamWriterFromStringWriter($source);
+        $stream = $writer->toStream();
+        $this->assertSame('he', $stream->read(2));
+        $this->assertSame('llo', $stream->getContents());
     }
 }

@@ -9,15 +9,9 @@ use PHPUnit\Framework\TestCase;
  * AdapterInterfaceTest
  *
  * @see AdapterInterface
- *
- * @todo auto-generated
  */
 final class AdapterInterfaceTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testInterfaceExists(): void {
         $this->assertTrue(interface_exists(AdapterInterface::class), "Failed to load interface 'Slothsoft\Core\XSLT\Adapters\AdapterInterface'!");
     }

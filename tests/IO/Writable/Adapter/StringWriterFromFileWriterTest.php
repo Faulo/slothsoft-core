@@ -4,9 +4,11 @@ declare(strict_types = 1);
 namespace Slothsoft\Core\IO\Writable\Adapter;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Slothsoft\Core\IO\Writable\FileWriterInterface;
+use Slothsoft\Core\IO\WriterData;
 use SplFileInfo;
 use SplFileObject;
 
@@ -23,9 +25,7 @@ final class StringWriterFromFileWriterTest extends TestCase {
         return new StringWriterFromFileWriter($source);
     }
     
-    /**
-     * @dataProvider contentsProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'fileContents')]
     public function testToString(string $contents): void {
         $path = tempnam(sys_get_temp_dir(), 'file-writer-');
         self::assertNotFalse($path);
@@ -35,17 +35,6 @@ final class StringWriterFromFileWriterTest extends TestCase {
         } finally {
             unlink($path);
         }
-    }
-    
-    /**
-     * @return array<string, array{string}>
-     */
-    public function contentsProvider(): array {
-        return [
-            'text' => ["Hello, world!\n"],
-            'empty' => [''],
-            'binary' => ["\x00\xff\r\n\x80"]
-        ];
     }
     
     public function testToStringReadsPathOfFileObject(): void {
@@ -66,10 +55,6 @@ final class StringWriterFromFileWriterTest extends TestCase {
         $this->createWriter(new SplFileInfo(__DIR__))->toString();
     }
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(StringWriterFromFileWriter::class), "Failed to load class 'Slothsoft\Core\IO\Writable\Adapter\StringWriterFromFileWriter'!");
     }

@@ -7,6 +7,8 @@ use DOMDocument;
 use DOMElement;
 use Exception;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
@@ -20,10 +22,10 @@ class FileSystemTest extends TestCase {
     }
     
     /**
-     * @runInSeparateProcess
-     * @dataProvider cachedDirectorySizes
      * @throws Exception
      */
+    #[RunInSeparateProcess]
+    #[DataProvider('cachedDirectorySizes')]
     public function testAsNodeTotalsLargeDirectories(string $childSize, string $expectedSize, string $expectedDisplaySize): void {
         if (PHP_INT_SIZE < 8) {
             $this->markTestSkipped('This directory total requires 64-bit PHP integers.');
@@ -62,7 +64,7 @@ class FileSystemTest extends TestCase {
     }
     
     /** @return iterable<string, array{string, string, string}> */
-    public function cachedDirectorySizes(): iterable {
+    public static function cachedDirectorySizes(): iterable {
         yield 'exact total above float precision' => ['9007199254740992', '9007199254740993', '8.00 PB'];
     }
     
@@ -78,7 +80,7 @@ class FileSystemTest extends TestCase {
         $this->assertNull(FileSystem::size($path));
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testSizeAndChunkAtOffsetAboveTwoGiB(): void {
         if (PHP_INT_SIZE < 8) {
             $this->markTestSkipped('This file offset requires 64-bit PHP integers.');
@@ -115,9 +117,10 @@ class FileSystemTest extends TestCase {
         }
     }
     
-    /** @runInSeparateProcess
+    /**
      * @throws \Exception
      */
+    #[RunInSeparateProcess]
     public function testOutputChunkThrowsBeyondIntMax(): void {
         $path = temp_file(__METHOD__);
         try {
@@ -130,16 +133,16 @@ class FileSystemTest extends TestCase {
     }
     
     /**
-     * @dataProvider invalidByteCounts
      * @param mixed $value
      */
+    #[DataProvider('invalidByteCounts')]
     public function testOutputChunkRejectsInvalidByteCounts($value): void {
         $this->expectException(InvalidArgumentException::class);
         FileSystem::outputChunk('unused', $value, 1);
     }
     
     /** @return iterable<string, array{mixed}> */
-    public function invalidByteCounts(): iterable {
+    public static function invalidByteCounts(): iterable {
         yield 'negative' => [-1];
         yield 'negative string' => ['-1'];
         yield 'nonnumeric string' => ['garbage'];
@@ -150,16 +153,13 @@ class FileSystemTest extends TestCase {
         yield 'infinite' => [INF];
     }
     
-    /**
-     *
-     * @dataProvider createSanitizedFilenames
-     */
+    #[DataProvider('createSanitizedFilenames')]
     public function testFilenameSanitize(string $input, string $output): void {
         $this->assertEquals($output, FileSystem::filenameSanitize($input));
     }
     
     /** @return iterable<mixed> */
-    public function createSanitizedFilenames(): iterable {
+    public static function createSanitizedFilenames(): iterable {
         return [
             [
                 'A',
@@ -244,16 +244,13 @@ class FileSystemTest extends TestCase {
         $this->assertDirectoryExists($directory);
     }
     
-    /**
-     *
-     * @dataProvider commandExamples
-     */
+    #[DataProvider('commandExamples')]
     public function testCommandExist(string $command, bool $expected): void {
         $this->assertEquals($expected, FileSystem::commandExists($command));
     }
     
     /** @return iterable<mixed> */
-    public function commandExamples(): iterable {
+    public static function commandExamples(): iterable {
         return [
             [
                 'php',

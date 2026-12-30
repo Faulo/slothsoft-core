@@ -12,10 +12,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class PrimeTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Prime::class), "Failed to load class 'Slothsoft\Core\Game\Prime'!");
     }

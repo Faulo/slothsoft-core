@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Core\IO;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -14,9 +15,7 @@ use RuntimeException;
  */
 final class HTTPFileTest extends TestCase {
     
-    /**
-     * @dataProvider contentsProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'fileContents')]
     public function testGetContents(string $contents): void {
         $path = tempnam(sys_get_temp_dir(), 'http-file-');
         self::assertNotFalse($path);
@@ -29,17 +28,6 @@ final class HTTPFileTest extends TestCase {
         } finally {
             unlink($path);
         }
-    }
-    
-    /**
-     * @return array<string, array{string}>
-     */
-    public function contentsProvider(): array {
-        return [
-            'text' => ["Hello, world!\n"],
-            'empty' => [''],
-            'binary' => ["\x00\xff\r\n\x80"]
-        ];
     }
     
     public function testGetContentsThrowsForMissingFile(): void {
@@ -57,10 +45,6 @@ final class HTTPFileTest extends TestCase {
         HTTPFile::createFromPath(__DIR__)->getContents();
     }
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         /** @noinspection PhpDeprecationInspection */
         $this->assertTrue(class_exists(HTTPFile::class), "Failed to load class 'Slothsoft\Core\IO\HTTPFile'!");

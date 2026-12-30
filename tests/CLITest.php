@@ -3,11 +3,10 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @runTestsInSeparateProcesses
- */
+#[RunTestsInSeparateProcesses]
 class CLITest extends TestCase {
     
     public function testDefaultTotalTimeout(): void {

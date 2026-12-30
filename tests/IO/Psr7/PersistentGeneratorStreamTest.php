@@ -5,9 +5,11 @@ namespace Slothsoft\Core\IO\Psr7;
 
 use BadMethodCallException;
 use Generator;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Writable\Delegates\ChunkWriterFromChunksDelegate;
+use Slothsoft\Core\IO\WriterData;
 
 /**
  * PersistentGeneratorStreamTest
@@ -29,24 +31,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         return new PersistentGeneratorStream($writer);
     }
     
-    /** @return iterable<mixed> */
-    public function valuesProvider(): iterable {
-        yield '1-2-3' => [
-            'one',
-            'two',
-            'three'
-        ];
-        
-        yield 'hello world' => [
-            'hello',
-            'world'
-        ];
-    }
-    
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_read(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -56,10 +41,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_getContents_is_whole(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -70,10 +52,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_getContents_is_remaining_part(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -85,10 +64,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual(substr($expected, 2)));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_getContents_seeks(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -101,10 +77,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual(strlen($expected)));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_getContents_twice(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -115,10 +88,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual(''));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_getContents_thrice(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -131,10 +101,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual(''));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_toString_is_whole(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -145,10 +112,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_toString_is_always_whole(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -160,26 +124,20 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_toString_seeks(string ...$values): void {
         $sut = $this->createSuT($values);
         
         $expected = implode('', $values);
         
-        (string) $sut;
+        $this->assertSame($expected, (string) $sut);
         
         $actual = $sut->tell();
         
         $this->assertThat($actual, new IsEqual(strlen($expected)));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_seek(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -191,10 +149,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual(substr($expected, 2)));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_eof(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -205,10 +160,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual(true));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_rewind(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -219,10 +171,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_that_can_rewind_iff_read_first(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -234,10 +183,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_that_can_seek_iff_read_first(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -249,10 +195,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual(substr($expected, 2)));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_that_reading_after_closing_throws(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -262,10 +205,7 @@ final class PersistentGeneratorStreamTest extends TestCase {
         $sut->read(PHP_INT_MAX);
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_that_reading_after_getSize_works(string ...$values): void {
         $sut = $this->createSuT($values);
         

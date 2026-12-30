@@ -3,22 +3,21 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\IO\Writable\Adapter;
 
+use GuzzleHttp\Psr7\Utils;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\Core\IO\Writable\Delegates\StreamWriterFromStreamDelegate;
 
 /**
  * StringWriterFromStreamWriterTest
  *
  * @see StringWriterFromStreamWriter
- *
- * @todo auto-generated
  */
 final class StringWriterFromStreamWriterTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(StringWriterFromStreamWriter::class), "Failed to load class 'Slothsoft\Core\IO\Writable\Adapter\StringWriterFromStreamWriter'!");
+    public function testReturnsWholeStreamAfterPartialRead(): void {
+        $stream = Utils::streamFor('hello');
+        $stream->read(2);
+        $source = new StreamWriterFromStreamDelegate(static fn() => $stream);
+        $this->assertSame('hello', (new StringWriterFromStreamWriter($source))->toString());
     }
 }

@@ -14,10 +14,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class DOMWriterFromElementDelegateTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(DOMWriterFromElementDelegate::class), "Failed to load class 'Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromElementDelegate'!");
     }

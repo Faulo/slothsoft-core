@@ -7,10 +7,6 @@ use PHPUnit\Framework\TestCase;
 
 class CascadingDictionaryTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testGetIterator(): void {
         $dict = new CascadingDictionary();
         
@@ -23,10 +19,6 @@ class CascadingDictionaryTest extends TestCase {
         ], iterator_to_array($dict->getIterator()));
     }
     
-    /**
-     *
-     * @test
-     */
     public function testIsset(): void {
         $dict = new CascadingDictionary();
         
@@ -36,10 +28,6 @@ class CascadingDictionaryTest extends TestCase {
         $this->assertFalse(isset($dict['B']));
     }
     
-    /**
-     *
-     * @test
-     */
     public function testUnset(): void {
         $dict = new CascadingDictionary();
         
@@ -52,10 +40,6 @@ class CascadingDictionaryTest extends TestCase {
         $this->assertFalse(isset($dict['A']));
     }
     
-    /**
-     *
-     * @test
-     */
     public function testCascadingIsset(): void {
         $dict = new CascadingDictionary();
         
@@ -68,10 +52,6 @@ class CascadingDictionaryTest extends TestCase {
         $this->assertFalse(isset($dict['A']));
     }
     
-    /**
-     *
-     * @test
-     */
     public function testCascadingValue(): void {
         $dict = new CascadingDictionary();
         
@@ -92,12 +72,11 @@ class CascadingDictionaryTest extends TestCase {
         $this->assertEquals(1, $dict['A']);
         
         $this->assertEquals(1, $dict['A/X']);
+        
+        $dict['A/B/X']++;
+        $this->assertSame(3, $dict['A/B']);
     }
     
-    /**
-     *
-     * @test
-     */
     public function testCascadingGetIterator(): void {
         $dict = new CascadingDictionary();
         

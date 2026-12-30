@@ -6,6 +6,8 @@ namespace Slothsoft\Core\DBMS;
 use mysqli;
 use mysqli_driver;
 use mysqli_result;
+use mysqli_sql_exception;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\Configuration\ConfigurationRequiredException;
 
@@ -91,16 +93,24 @@ class ClientTest extends TestCase {
         }
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testRecoversAfterServerClosesConnection(): void {
-        if (PHP_OS_FAMILY === 'Windows') {
-            $this->markTestSkipped('The MariaDB fixture is unavailable on Windows.');
+        if (! extension_loaded('mysqli')) {
+            $this->markTestSkipped('The MariaDB fixture requires mysqli.');
         }
-        
-        $this->assertTrue(extension_loaded('mysqli'), 'The database fixture requires the mysqli extension.');
         error_reporting(E_ALL);
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         $authority = new Authority('db', 'db', 'db');
+        $control = new mysqli();
+        $control->options(MYSQLI_OPT_CONNECT_TIMEOUT, 2);
+        try {
+            @$control->real_connect($authority->server, $authority->user, $authority->password, 'db');
+        } catch (mysqli_sql_exception $e) {
+            if (! in_array($e->getCode(), [2002, 2003, 2005, 1049], true)) {
+                throw $e;
+            }
+            $this->markTestSkipped('The MariaDB test database is unavailable on host db.');
+        }
         Client::setDefaultAuthority($authority);
         
         $client = new Client();
@@ -108,7 +118,6 @@ class ClientTest extends TestCase {
         $connectionId = $this->getConnectionId($client);
         $this->assertSame($connectionId, $this->getConnectionId($client));
         
-        $control = new mysqli($authority->server, $authority->user, $authority->password);
         $this->assertTrue($control->query('KILL CONNECTION ' . $connectionId));
         $recoveredConnectionId = $this->getConnectionId($client);
         $this->assertNotSame($connectionId, $recoveredConnectionId);
@@ -133,7 +142,7 @@ class ClientTest extends TestCase {
         return $connectionId;
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testEscapePreservesScalarAndStringableInputs(): void {
         Client::setDefaultAuthority(new Authority('localhost', 'root', 'invalid-password'));
         $client = new Client();
@@ -151,9 +160,6 @@ class ClientTest extends TestCase {
             $this->assertSame($expected, $table->escape($value));
         }
         $method = new \ReflectionMethod(Client::class, '_get_update_data');
-        if (PHP_VERSION_ID < 80100) {
-            $method->setAccessible(true);
-        }
         $this->assertSame('`price`="1.5",`enabled`="1",`missing`=NULL', $method->invoke($client, [
             'price' => 1.5,
             'enabled' => true,

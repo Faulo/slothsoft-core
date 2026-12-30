@@ -14,7 +14,7 @@ This is one of the oldest slothsoft packages. It contains actively used infrastr
 
 Semantic versioning is in effect. Public classes are public API, including public constructors, methods, constants, and properties. Public signatures must remain backward-compatible unless an API-breaking change is specifically requested for a major release.
 
-All code in this package must remain syntactically valid on PHP 7.4 and behaviorally compatible with every PHP version covered by CI. Newer PHP runtimes may be used locally, but PHP 8-only syntax is not allowed.
+The minimum supported version is PHP 8.2. Code must remain syntactically valid on PHP 8.2 and behaviorally compatible with every PHP version covered by CI.
 
 Bug fixes are allowed in every area of the package, including deprecated and historical APIs. Deprecated APIs should not be used for new code, but they are still expected to keep working for existing consumers, including compatibility fixes for newer PHP versions.
 
@@ -103,13 +103,13 @@ These components are included for historical reasons only. Do not use them for n
 
 ## Development Notes
 
-Some APIs use global or static process state, especially `ServerEnvironment`, `Configuration`, `Storage`, and file-system/cache helpers. Tests that exercise stateful behavior should isolate side effects with `@runInSeparateProcess`.
+Some APIs use global or static process state, especially `ServerEnvironment`, `Configuration`, `Storage`, and file-system/cache helpers. Tests that exercise stateful behavior should isolate side effects with `#[RunInSeparateProcess]`.
 
-The MariaDB integration test expects `db:3306`, with `db` as the database name, user, and password. DDEV and Linux CI provide this service. The integration test skips on Windows.
+The MariaDB integration test expects `db:3306`, with `db` as the database name, user, and password. DDEV provides this service. The test skips when mysqli or the test database is unavailable. Invalid credentials and failures after the control connection succeeds still fail the test.
 
 The local development environment should provide the Composer development extensions. If an optional extension or platform feature is unavailable, affected tests may be skipped or impossible to run locally. Skipped tests should be treated as intentionally skipped unless the task is specifically about test skipping.
 
-Use `.editorconfig` for coding style. Additional formatter or static-analysis tooling may be added later, but none is required right now.
+Use `.editorconfig` for coding style. Run PHPUnit 10 and PHPStan in DDEV as described in [AGENTS.md](AGENTS.md).
 
 ## Installation
 

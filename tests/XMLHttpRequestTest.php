@@ -3,34 +3,26 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
-use Throwable;
 use Symfony\Component\Process\Process;
+use Throwable;
 
 final class XMLHttpRequestTest extends TestCase {
     
-    /**
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(XMLHttpRequest::class), "Failed to load class 'Slothsoft\Core\XMLHttpRequest'!");
     }
     
-    /**
-     *
-     * @test
-     */
-    
+    #[Test]
     public function whenConstructed_thenStateIsUnsent(): void {
         $sut = new XMLHttpRequest();
         
         $this->assertThat($sut->readyState, new IsEqual(XMLHttpRequest::UNSENT));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function whenOpened_thenStateIsOpened(): void {
         $sut = new XMLHttpRequest();
         $sut->open('GET', 'https://www.w3.org', false);
@@ -38,9 +30,7 @@ final class XMLHttpRequestTest extends TestCase {
         $this->assertThat($sut->readyState, new IsEqual(XMLHttpRequest::OPENED));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function whenSent_thenStateIsDone(): void {
         $sut = new XMLHttpRequest();
         $sut->open('GET', 'https://www.w3.org', false);

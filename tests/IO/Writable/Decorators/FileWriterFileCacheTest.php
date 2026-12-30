@@ -9,15 +9,9 @@ use PHPUnit\Framework\TestCase;
  * FileWriterFileCacheTest
  *
  * @see FileWriterFileCache
- *
- * @todo auto-generated
  */
 final class FileWriterFileCacheTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FileWriterFileCache::class), "Failed to load class 'Slothsoft\Core\IO\Writable\Decorators\FileWriterFileCache'!");
     }

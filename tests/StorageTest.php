@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,7 @@ class StorageTest extends TestCase {
         $this->assertEquals(false, $actual);
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[RunInSeparateProcess]
     public function testTouchOnExitIsIndependentOfLogging(): void {
         Storage::setLogEnabled(false);
         Storage::setTouchOnExit(true);

@@ -5,22 +5,18 @@ namespace Slothsoft\Core;
 
 use DOMDocument;
 use DOMNode;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 class CacheDirectoryStorageTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(CacheDirectoryStorage::class), "Failed to load class 'Slothsoft\Core\CacheDirectoryStorage'!");
     }
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function when_install_then_createDirectory(): void {
         $directory = ServerEnvironment::getCacheDirectory() . DIRECTORY_SEPARATOR . 'storage';
         FileSystem::removeDir($directory, false);
@@ -30,10 +26,7 @@ class CacheDirectoryStorageTest extends TestCase {
         $this->assertDirectoryExists($directory);
     }
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function when_install_with_name_then_createDirectory(): void {
         $directory = ServerEnvironment::getCacheDirectory() . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'test';
         FileSystem::removeDir($directory, false);
@@ -43,10 +36,7 @@ class CacheDirectoryStorageTest extends TestCase {
         $this->assertDirectoryExists($directory);
     }
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function given_store_when_delete_then_doStopExisting(): void {
         $storeKey = 'to-be-deleted';
         $storeValue = 'oh no';
@@ -60,11 +50,8 @@ class CacheDirectoryStorageTest extends TestCase {
         $this->assertNull($sut->retrieve($storeKey, $storeTime));
     }
     
-    /**
-     *
-     * @dataProvider storageProvider
-     * @test
-     */
+    #[Test]
+    #[DataProvider('storageProvider')]
     public function given_store_when_retrieve_then_return(string $storeKey, string $retrieveKey, int $storeTime, int $retrieveTime, string $storeValue, ?string $retrieveValue): void {
         $sut = new CacheDirectoryStorage();
         
@@ -73,11 +60,8 @@ class CacheDirectoryStorageTest extends TestCase {
         $this->assertEquals($retrieveValue, $sut->retrieve($retrieveKey, $retrieveTime));
     }
     
-    /**
-     *
-     * @dataProvider storageProvider
-     * @test
-     */
+    #[Test]
+    #[DataProvider('storageProvider')]
     public function given_store_when_exists_then_return(string $storeKey, string $retrieveKey, int $storeTime, int $retrieveTime, string $storeValue, ?string $retrieveValue): void {
         $sut = new CacheDirectoryStorage();
         
@@ -91,7 +75,7 @@ class CacheDirectoryStorageTest extends TestCase {
     }
     
     /** @return iterable<mixed> */
-    public function storageProvider(): iterable {
+    public static function storageProvider(): iterable {
         $now = time();
         
         yield 'same retrieve time works' => [
@@ -140,11 +124,8 @@ class CacheDirectoryStorageTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @dataProvider xmlProvider
-     * @test
-     */
+    #[Test]
+    #[DataProvider('xmlProvider')]
     public function given_storeXML_when_retrieveXML_then_return(string $storeKey, string $retrieveKey, int $storeTime, int $retrieveTime, string $storeValue, ?string $retrieveValue): void {
         $dom = new DOMHelper();
         $storeValue = $dom->parse($storeValue);
@@ -163,11 +144,8 @@ class CacheDirectoryStorageTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider xmlProvider
-     * @test
-     */
+    #[Test]
+    #[DataProvider('xmlProvider')]
     public function given_storeXML_when_exists_then_return(string $storeKey, string $retrieveKey, int $storeTime, int $retrieveTime, string $storeValue, ?string $retrieveValue): void {
         $dom = new DOMHelper();
         $storeValue = $dom->parse($storeValue);
@@ -183,11 +161,8 @@ class CacheDirectoryStorageTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider xmlProvider
-     * @test
-     */
+    #[Test]
+    #[DataProvider('xmlProvider')]
     public function given_storeDocument_when_retrieveDocument_then_return(string $storeKey, string $retrieveKey, int $storeTime, int $retrieveTime, string $storeValue, ?string $retrieveValue): void {
         $document = new DOMDocument();
         $document->loadXML($storeValue);
@@ -211,11 +186,8 @@ class CacheDirectoryStorageTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @dataProvider xmlProvider
-     * @test
-     */
+    #[Test]
+    #[DataProvider('xmlProvider')]
     public function given_storeDocument_when_exists_then_return(string $storeKey, string $retrieveKey, int $storeTime, int $retrieveTime, string $storeValue, ?string $retrieveValue): void {
         $document = new DOMDocument();
         $document->loadXML($storeValue);
@@ -233,7 +205,7 @@ class CacheDirectoryStorageTest extends TestCase {
     }
     
     /** @return iterable<mixed> */
-    public function xmlProvider(): iterable {
+    public static function xmlProvider(): iterable {
         $now = time();
         $xml = '<hello>world</hello>';
         
@@ -275,11 +247,11 @@ class CacheDirectoryStorageTest extends TestCase {
     }
     
     /**
-     * @dataProvider jsonProvider
-     * @test
      * @param mixed $storeValue
      * @param mixed $retrieveValue
      */
+    #[Test]
+    #[DataProvider('jsonProvider')]
     public function given_storeJSON_when_retrieveJSON_then_return(string $storeKey, string $retrieveKey, int $storeTime, int $retrieveTime, $storeValue, $retrieveValue): void {
         $sut = new CacheDirectoryStorage();
         
@@ -295,11 +267,11 @@ class CacheDirectoryStorageTest extends TestCase {
     }
     
     /**
-     * @dataProvider jsonProvider
-     * @test
      * @param mixed $storeValue
      * @param mixed $retrieveValue
      */
+    #[Test]
+    #[DataProvider('jsonProvider')]
     public function given_storeJSON_when_exists_then_return(string $storeKey, string $retrieveKey, int $storeTime, int $retrieveTime, $storeValue, $retrieveValue): void {
         $sut = new CacheDirectoryStorage();
         
@@ -312,10 +284,7 @@ class CacheDirectoryStorageTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function given_retrieveJSON_when_invalidJSON_then_delete(): void {
         $storeKey = 'invalid-json';
         $storeTime = time();
@@ -328,7 +297,7 @@ class CacheDirectoryStorageTest extends TestCase {
     }
     
     /** @return iterable<mixed> */
-    public function jsonProvider(): iterable {
+    public static function jsonProvider(): iterable {
         $now = time();
         $json = [
             'hello' => 'world',
@@ -376,7 +345,7 @@ class CacheDirectoryStorageTest extends TestCase {
         ];
     }
     
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testStoreInvalidJsonReturnsFalseWithoutCreatingEntry(): void {
         $sut = new CacheDirectoryStorage(__METHOD__);
         $this->assertFalse($sut->storeJSON('invalid', "\xB1\x31", 1));

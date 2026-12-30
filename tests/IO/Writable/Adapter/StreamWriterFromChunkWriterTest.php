@@ -3,22 +3,27 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\IO\Writable\Adapter;
 
+use BadMethodCallException;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\Core\IO\Writable\Delegates\StringWriterFromStringDelegate;
 
 /**
  * StreamWriterFromChunkWriterTest
  *
  * @see StreamWriterFromChunkWriter
- *
- * @todo auto-generated
  */
 final class StreamWriterFromChunkWriterTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(StreamWriterFromChunkWriter::class), "Failed to load class 'Slothsoft\Core\IO\Writable\Adapter\StreamWriterFromChunkWriter'!");
+    public function testOnlyBufferedStreamsCanBeRewound(): void {
+        $source = new ChunkWriterFromStringWriter(new StringWriterFromStringDelegate(static fn(): string => 'hello'));
+        $buffered = (new StreamWriterFromChunkWriter($source))->toStream();
+        $this->assertSame('he', $buffered->read(2));
+        $buffered->rewind();
+        $this->assertSame('hello', $buffered->getContents());
+        
+        $singlePass = (new StreamWriterFromChunkWriter($source, canLoadAllChunks: false))->toStream();
+        $this->assertSame('hello', $singlePass->read(5));
+        $this->expectException(BadMethodCallException::class);
+        $singlePass->rewind();
     }
 }

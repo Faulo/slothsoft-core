@@ -6,6 +6,8 @@ namespace Slothsoft\Core\XSLT\Adapters;
 use DOMDocument;
 use DOMDocumentType;
 use DOMText;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\XSLT\Inputs\DocumentInput;
 
@@ -16,18 +18,12 @@ use Slothsoft\Core\XSLT\Inputs\DocumentInput;
  */
 final class XsltProcessorAdapterTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(XsltProcessorAdapter::class), "Failed to load class 'Slothsoft\Core\XSLT\Adapters\XsltProcessorAdapter'!");
     }
     
-    /**
-     * @test
-     * @dataProvider validDocumentTypes
-     */
+    #[Test]
+    #[DataProvider('validDocumentTypes')]
     public function writeDocumentConvertsValidDocumentTypeText(
         string $documentType,
         string $expectedName,
@@ -46,7 +42,7 @@ final class XsltProcessorAdapterTest extends TestCase {
     }
     
     /** @return iterable<mixed> */
-    public function validDocumentTypes(): iterable {
+    public static function validDocumentTypes(): iterable {
         yield 'HTML5' => [
             '<!DOCTYPE html>',
             'html',
@@ -67,9 +63,7 @@ final class XsltProcessorAdapterTest extends TestCase {
         ];
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function writeDocumentConvertsDocumentTypeBeforeOtherPrologNodes(): void {
         $result = $this->createAdapter('<!DOCTYPE root>', '<xsl:comment>comment</xsl:comment>')->writeDocument();
         
@@ -80,10 +74,8 @@ final class XsltProcessorAdapterTest extends TestCase {
         $this->assertSame('root', $result->documentElement->tagName);
     }
     
-    /**
-     * @test
-     * @dataProvider unconvertedText
-     */
+    #[Test]
+    #[DataProvider('unconvertedText')]
     public function writeDocumentPreservesUnsupportedText(string $text): void {
         $result = $this->createAdapter($text)->writeDocument();
         
@@ -95,7 +87,7 @@ final class XsltProcessorAdapterTest extends TestCase {
     }
     
     /** @return iterable<mixed> */
-    public function unconvertedText(): iterable {
+    public static function unconvertedText(): iterable {
         yield 'ordinary text' => [
             'not a doctype'
         ];
@@ -113,9 +105,7 @@ final class XsltProcessorAdapterTest extends TestCase {
         ];
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function writeDocumentPreservesDocumentTypeSplitAcrossTextNodes(): void {
         $result = $this->createAdapter(
             '<!DOCTYPE ',

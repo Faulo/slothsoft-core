@@ -5,6 +5,8 @@ namespace Slothsoft\Core;
 
 use DOMDocument;
 use DOMElement;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 
@@ -21,10 +23,6 @@ final class DOMHelperTest extends TestCase {
         $this->sut = new DOMHelper();
     }
     
-    /**
-     *
-     * @test
-     */
     public function testParseFragment(): void {
         $xml = '<xml/>';
         $fragment = $this->sut->parse($xml);
@@ -33,10 +31,6 @@ final class DOMHelperTest extends TestCase {
         $this->assertEquals('xml', $fragment->firstChild->tagName);
     }
     
-    /**
-     *
-     * @test
-     */
     public function testTransformDocuments(): void {
         $dataDoc = new DOMDocument();
         $dataDoc->loadXML('<input/>');
@@ -53,10 +47,7 @@ final class DOMHelperTest extends TestCase {
         $this->assertEquals('bar', $resultDoc->documentElement->getAttribute('foo'));
     }
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function transformToFileCreatesTempOutputWhenNoneIsGiven(): void {
         $dataDoc = new DOMDocument();
         $dataDoc->loadXML('<input/>');
@@ -74,21 +65,15 @@ final class DOMHelperTest extends TestCase {
         $this->assertEquals('bar', $resultDoc->documentElement->getAttribute('foo'));
     }
     
-    /**
-     *
-     * @dataProvider namespaceExamples
-     */
+    #[DataProvider('namespaceExamples')]
     public function test_guessExtension(string $namespaceURI, string $expected): void {
         $actual = DOMHelper::guessExtension($namespaceURI);
         
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @test
-     * @dataProvider normalizeDocumentExamples
-     */
+    #[Test]
+    #[DataProvider('normalizeDocumentExamples')]
     public function normalizeDocumentUsesExpectedNamespacePrefixes(string $inputXml, string $expectedXml): void {
         $document = new DOMDocument();
         $document->loadXML($inputXml);
@@ -99,7 +84,7 @@ final class DOMHelperTest extends TestCase {
     }
     
     /** @return iterable<mixed> */
-    public function normalizeDocumentExamples(): iterable {
+    public static function normalizeDocumentExamples(): iterable {
         yield 'unknown namespace meaning is preserved' => [
             '<n1:a xmlns:n1="n"><n2:b xmlns:n2="n"/></n1:a>',
             '<n1:a xmlns:n1="n"><n1:b/></n1:a>'
@@ -157,7 +142,7 @@ final class DOMHelperTest extends TestCase {
     }
     
     /** @return iterable<mixed> */
-    public function namespaceExamples(): iterable {
+    public static function namespaceExamples(): iterable {
         yield 'xml' => [
             '',
             'xml'

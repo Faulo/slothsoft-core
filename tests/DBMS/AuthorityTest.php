@@ -9,16 +9,15 @@ use PHPUnit\Framework\TestCase;
  * AuthorityTest
  *
  * @see Authority
- *
- * @todo auto-generated
  */
 final class AuthorityTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(Authority::class), "Failed to load class 'Slothsoft\Core\DBMS\Authority'!");
+    public function testPreservesNamedArgumentsAndMutableCredentials(): void {
+        $authority = new Authority(user: 'reader', password: 'secret', server: 'db');
+        $this->assertSame('reader', $authority->user);
+        $this->assertSame('db', $authority->server);
+        $this->assertSame('secret', $authority->password);
+        $authority->password = 'changed';
+        $this->assertSame('changed', $authority->password);
     }
 }

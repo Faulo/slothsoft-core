@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\IO\Sanitizer;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -14,16 +15,16 @@ final class FloatSanitizerTest extends TestCase {
     }
     
     /**
-     * @dataProvider validValues
      * @param mixed $value
      */
+    #[DataProvider('validValues')]
     public function testValidValues($value, float $expected): void {
         $this->assertSame($expected, (new FloatSanitizer(-1.0))->apply($value));
         $this->assertSame($expected, (new NullableFloatSanitizer())->apply($value));
     }
     
     /** @return array<string, array{mixed, float}> */
-    public function validValues(): array {
+    public static function validValues(): array {
         $stringable = new class() {
             public function __toString(): string {
                 return '-12.5';
@@ -52,9 +53,9 @@ final class FloatSanitizerTest extends TestCase {
     }
     
     /**
-     * @dataProvider invalidValues
      * @param mixed $value
      */
+    #[DataProvider('invalidValues')]
     public function testInvalidValuesUseTheConfiguredDefault($value): void {
         $this->assertSame(0.0, (new FloatSanitizer())->apply($value));
         $this->assertSame(2.5, (new FloatSanitizer(2.5))->apply($value));
@@ -63,7 +64,7 @@ final class FloatSanitizerTest extends TestCase {
     }
     
     /** @return array<string, array{mixed}> */
-    public function invalidValues(): array {
+    public static function invalidValues(): array {
         return [
             'empty string' => [''],
             'malformed decimal' => ['12.5abc'],

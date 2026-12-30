@@ -13,10 +13,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class FileStreamWrapperTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FileStreamWrapper::class), "Failed to load class 'Slothsoft\Core\StreamWrapper\FileStreamWrapper'!");
     }

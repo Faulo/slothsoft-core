@@ -3,12 +3,13 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class MimeTypeDictionaryTest extends TestCase {
     
     /** @return array<mixed> */
-    public function someMimeTypes(): array {
+    public static function someMimeTypes(): array {
         return [
             [
                 'txt',
@@ -77,52 +78,34 @@ class MimeTypeDictionaryTest extends TestCase {
         ];
     }
     
-    /**
-     *
-     * @dataProvider someMimeTypes
-     */
+    #[DataProvider('someMimeTypes')]
     public function testGuessExtensions(string $extension, string $mimeType, string $parentMimeType, bool $isXml, bool $isHtml, bool $isText): void {
         $this->assertEquals($extension, MimeTypeDictionary::guessExtension($mimeType));
     }
     
-    /**
-     *
-     * @dataProvider someMimeTypes
-     */
+    #[DataProvider('someMimeTypes')]
     public function testGuessMimeType(string $extension, string $mimeType, string $parentMimeType, bool $isXml, bool $isHtml, bool $isText): void {
         $this->assertEquals($mimeType, MimeTypeDictionary::guessMime($extension));
     }
     
-    /**
-     *
-     * @dataProvider someMimeTypes
-     */
+    #[DataProvider('someMimeTypes')]
     public function testMatchesMime(string $extension, string $mimeType, string $parentMimeType, bool $isXml, bool $isHtml, bool $isText): void {
         $this->assertTrue(MimeTypeDictionary::matchesMime($extension, $mimeType));
         $this->assertTrue(MimeTypeDictionary::matchesMime($extension, $parentMimeType));
         $this->assertTrue(MimeTypeDictionary::matchesMime($extension, '*/*'));
     }
     
-    /**
-     *
-     * @dataProvider someMimeTypes
-     */
+    #[DataProvider('someMimeTypes')]
     public function testIsXml(string $extension, string $mimeType, string $parentMimeType, bool $isXml, bool $isHtml, bool $isText): void {
         $this->assertEquals($isXml, MimeTypeDictionary::isXml($mimeType));
     }
     
-    /**
-     *
-     * @dataProvider someMimeTypes
-     */
+    #[DataProvider('someMimeTypes')]
     public function testIsHtml(string $extension, string $mimeType, string $parentMimeType, bool $isXml, bool $isHtml, bool $isText): void {
         $this->assertEquals($isHtml, MimeTypeDictionary::isHtml($mimeType));
     }
     
-    /**
-     *
-     * @dataProvider someMimeTypes
-     */
+    #[DataProvider('someMimeTypes')]
     public function testIsText(string $extension, string $mimeType, string $parentMimeType, bool $isXml, bool $isHtml, bool $isText): void {
         $this->assertEquals($isText, MimeTypeDictionary::isText($mimeType));
     }

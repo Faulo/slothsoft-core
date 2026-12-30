@@ -4,21 +4,22 @@ declare(strict_types = 1);
 namespace Slothsoft\Core\IO\Writable\Adapter;
 
 use PHPUnit\Framework\TestCase;
+use Slothsoft\Core\IO\Writable\Delegates\StringWriterFromStringDelegate;
 
 /**
  * FileWriterFromStringWriterTest
  *
  * @see FileWriterFromStringWriter
- *
- * @todo auto-generated
  */
 final class FileWriterFromStringWriterTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(FileWriterFromStringWriter::class), "Failed to load class 'Slothsoft\Core\IO\Writable\Adapter\FileWriterFromStringWriter'!");
+    public function testWritesBinaryContents(): void {
+        $source = new StringWriterFromStringDelegate(static fn(): string => "a\0b");
+        $file = (new FileWriterFromStringWriter($source))->toFile();
+        try {
+            $this->assertSame("a\0b", file_get_contents($file->getPathname()));
+        } finally {
+            unlink($file->getPathname());
+        }
     }
 }

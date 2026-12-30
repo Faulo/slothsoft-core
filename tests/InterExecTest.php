@@ -12,10 +12,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class InterExecTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(InterExec::class), "Failed to load class 'Slothsoft\Core\InterExec'!");
     }

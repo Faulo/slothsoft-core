@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -12,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  *
  */
 final class CloudFlareScraperTest extends TestCase {
-    /** @runInSeparateProcess */
+    #[RunInSeparateProcess]
     public function testUnsolvedChallengeReturnsNull(): void {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         $this->assertIsResource($socket);
@@ -42,10 +43,6 @@ final class CloudFlareScraperTest extends TestCase {
         }
     }
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(CloudFlareScraper::class), "Failed to load class 'Slothsoft\Core\CloudFlareScraper'!");
     }

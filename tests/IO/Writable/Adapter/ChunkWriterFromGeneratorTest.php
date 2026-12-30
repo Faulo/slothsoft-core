@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\IO\Writable\Adapter;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,11 +17,8 @@ final class ChunkWriterFromGeneratorTest extends TestCase {
         $this->assertTrue(class_exists(ChunkWriterFromGenerator::class), "Failed to load class 'Slothsoft\Core\IO\Writable\Adapter\ChunkWriterFromGenerator'!");
     }
     
-    /**
-     *
-     * @testWith [1]
-     *           [3]
-     */
+    #[TestWith([1])]
+    #[TestWith([3])]
     public function testToChunks(int $size): void {
         $range = function (int $n) {
             for ($i = 0; $i < $n; $i++) {

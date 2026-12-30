@@ -9,15 +9,9 @@ use PHPUnit\Framework\TestCase;
  * FileConfigurationFieldTest
  *
  * @see FileConfigurationField
- *
- * @todo auto-generated
  */
 final class FileConfigurationFieldTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FileConfigurationField::class), "Failed to load class 'Slothsoft\Core\Configuration\FileConfigurationField'!");
     }

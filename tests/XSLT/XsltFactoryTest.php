@@ -3,22 +3,23 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\XSLT;
 
+use DomainException;
+use DOMDocument;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
  * XsltFactoryTest
  *
  * @see XsltFactory
- *
- * @todo auto-generated
  */
 final class XsltFactoryTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(XsltFactory::class), "Failed to load class 'Slothsoft\Core\XSLT\XsltFactory'!");
+    public function testPreservesDocumentIdentityAndRejectsUnsupportedInputs(): void {
+        $document = new DOMDocument();
+        $this->assertSame($document, XsltFactory::createInput($document)->toDocument());
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('input class not supported: stdClass');
+        XsltFactory::createInput(new stdClass());
     }
 }

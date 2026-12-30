@@ -5,10 +5,12 @@ namespace Slothsoft\Core\IO\Psr7;
 
 use BadMethodCallException;
 use Generator;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Constraint\IsNull;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Writable\Delegates\ChunkWriterFromChunksDelegate;
+use Slothsoft\Core\IO\WriterData;
 
 /**
  * OneTimeGeneratorStreamTest
@@ -30,24 +32,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         return new OneTimeGeneratorStream($writer);
     }
     
-    /** @return iterable<mixed> */
-    public function valuesProvider(): iterable {
-        yield '1-2-3' => [
-            'one',
-            'two',
-            'three'
-        ];
-        
-        yield 'hello world' => [
-            'hello',
-            'world'
-        ];
-    }
-    
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_getSize(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -56,10 +41,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsNull());
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_read_first(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -69,10 +51,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_read_second(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -83,10 +62,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_read_part_of_first(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -96,10 +72,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_read_part_of_first_twice(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -117,10 +90,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_seek(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -128,10 +98,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         $sut->seek(2);
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_eof(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -142,10 +109,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         $this->assertThat($actual, new IsEqual(false));
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_rewind(string ...$values): void {
         $sut = $this->createSuT($values);
         
@@ -153,10 +117,7 @@ final class OneTimeGeneratorStreamTest extends TestCase {
         $sut->rewind();
     }
     
-    /**
-     *
-     * @dataProvider valuesProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'chunks')]
     public function test_that_reading_after_closing_throws(string ...$values): void {
         $sut = $this->createSuT($values);
         

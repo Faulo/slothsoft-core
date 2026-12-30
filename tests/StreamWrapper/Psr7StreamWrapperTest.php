@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Core\StreamWrapper;
 
 use GuzzleHttp\Psr7\Utils;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -13,18 +14,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class Psr7StreamWrapperTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(Psr7StreamWrapper::class), "Failed to load class 'Slothsoft\Core\StreamWrapper\Psr7StreamWrapper'!");
     }
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function streamTellReturnsCurrentStreamPosition(): void {
         $stream = Utils::streamFor('abc');
         $sut = new Psr7StreamWrapper($stream);

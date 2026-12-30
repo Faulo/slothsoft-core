@@ -3,8 +3,9 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\Configuration;
 
-use PHPUnit\Framework\TestCase;
 use BadMethodCallException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
 /**
  * DirectoryConfigurationFieldTest
@@ -13,18 +14,14 @@ use BadMethodCallException;
  */
 final class DirectoryConfigurationFieldTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(DirectoryConfigurationField::class), "Failed to load class 'Slothsoft\Core\Configuration\DirectoryConfigurationField'!");
     }
     
     /**
-     * @dataProvider provideConfigurationMethods
      * @throws \Exception
      */
+    #[DataProvider('provideConfigurationMethods')]
     public function testDirectoryCreationIsDeferredUntilFirstGetValue(bool $useConstructor): void {
         $blockedParent = temp_file(__METHOD__);
         $this->assertSame(0, file_put_contents($blockedParent, ''));
@@ -52,7 +49,7 @@ final class DirectoryConfigurationFieldTest extends TestCase {
     }
     
     /** @return array<mixed> */
-    public function provideConfigurationMethods(): array {
+    public static function provideConfigurationMethods(): array {
         return [
             'constructor' => [true],
             'setValue' => [false]

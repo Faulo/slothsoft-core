@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfoFactory;
 
@@ -17,11 +18,7 @@ class ImageHelperTest extends TestCase {
         $this->assertTrue(class_exists(ImageHelper::class), "Failed to load class 'Slothsoft\Core\ImageHelper'!");
     }
     
-    /**
-     *
-     * @dataProvider imageProvider
-     * @test
-     */
+    #[DataProvider('imageProvider')]
     public function testConvertToPng(string $inFile, string $expectedFile, ?int $alphaColorIndex): void {
         $actualFile = FileInfoFactory::createTempFile();
         

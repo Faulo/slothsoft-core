@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Core\IO;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SplFileInfo;
@@ -16,9 +17,7 @@ use SplFileObject;
  */
 final class FileInfoTest extends TestCase {
     
-    /**
-     * @dataProvider contentsProvider
-     */
+    #[DataProviderExternal(WriterData::class, 'fileContents')]
     public function testReadContents(string $contents): void {
         $path = tempnam(sys_get_temp_dir(), 'file-info-');
         self::assertNotFalse($path);
@@ -30,17 +29,6 @@ final class FileInfoTest extends TestCase {
         } finally {
             unlink($path);
         }
-    }
-    
-    /**
-     * @return array<string, array{string}>
-     */
-    public function contentsProvider(): array {
-        return [
-            'text' => ["Hello, world!\n"],
-            'empty' => [''],
-            'binary' => ["\x00\xff\r\n\x80"]
-        ];
     }
     
     public function testReadContentsUsesPathnameOfFileObject(): void {
@@ -89,10 +77,6 @@ final class FileInfoTest extends TestCase {
         (new FileInfo(__DIR__))->toString();
     }
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FileInfo::class), "Failed to load class 'Slothsoft\Core\IO\FileInfo'!");
     }

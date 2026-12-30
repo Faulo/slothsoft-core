@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\XSLT\Adapters;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -12,18 +13,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class SaxonProcessorAdapterTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(SaxonProcessorAdapter::class), "Failed to load class 'Slothsoft\Core\XSLT\Adapters\SaxonProcessorAdapter'!");
     }
     
-    /**
-     *
-     * @test
-     */
+    #[Test]
     public function classImplementsAdapterInterface(): void {
         $this->assertContains(AdapterInterface::class, class_implements(SaxonProcessorAdapter::class));
     }

@@ -13,10 +13,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class AbstractFilteredStreamTest extends TestCase {
     
-    /**
-     *
-     * @test
-     */
     public function testClassExists(): void {
         $this->assertTrue(class_exists(AbstractFilteredStream::class), "Failed to load class 'Slothsoft\Core\IO\Psr7\AbstractFilteredStream'!");
     }

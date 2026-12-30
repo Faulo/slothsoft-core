@@ -4,6 +4,7 @@ declare(strict_types = 1);
 namespace Slothsoft\Core\IO\Writable\Decorators;
 
 use Generator;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Constraint\IsIdentical;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\Writable\ChunkWriterInterface;
@@ -36,10 +37,10 @@ final class ChunkWriterMemoryCacheTest extends TestCase implements ChunkWriterIn
     /**
      *
      * @param positive-int $count
-     * @testWith [1]
-     *           [2]
-     *           [3]
      */
+    #[TestWith([1])]
+    #[TestWith([2])]
+    #[TestWith([3])]
     public function test_values(int $count): void {
         $sut = new ChunkWriterMemoryCache($this);
         

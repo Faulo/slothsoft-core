@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.2] - 2026-12-30
+
 ### Changed
 
-- Raise the minimum PHP version from 7.4 to 8.2.
+- Raise the minimum PHP version from 7.4 to 8.2. Projects on PHP 7.4 through 8.1 can continue using 1.17.1.
 - Redact password arguments in stack traces for DBMS authority creation, RCon construction and XMLHttpRequest opening.
 
 ### Fixed
@@ -794,7 +796,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.1...HEAD
+[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.2...HEAD
+[1.17.2]: https://github.com/Faulo/slothsoft-core/compare/1.17.1...1.17.2
 [1.17.1]: https://github.com/Faulo/slothsoft-core/compare/1.17.0...1.17.1
 [1.17.0]: https://github.com/Faulo/slothsoft-core/compare/1.16.4...1.17.0
 [1.16.4]: https://github.com/Faulo/slothsoft-core/compare/1.16.3...1.16.4

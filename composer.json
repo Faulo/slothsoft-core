@@ -21,9 +21,9 @@
         "ext-fileinfo": "*",
         "php-ds/php-ds": "^2.0.1",
         "slothsoft/w3c": "^1.3.0",
-        "psr/http-message": "^1.1",
-        "guzzlehttp/psr7": "^2.13.6",
-        "symfony/process": "^5.4.54"
+        "psr/http-message": "^1.1 || ^2.0",
+        "guzzlehttp/psr7": "^2.13.6 || ^3.8",
+        "symfony/process": "^5.4.54 || ^6.4 || ^7.4 || ^8.2"
     },
     "conflict": {
         "ext-ds": "<2.0"
@@ -33,7 +33,7 @@
         "ext-imagick": "*",
         "ext-mysqli": "*",
         "phpstan/phpstan": "^2.3.7",
-        "phpunit/phpunit": "^10.5.67"
+        "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7"
     },
     "suggest": {
         "ext-mysqli": "Needed for databasing",
@@ -67,10 +67,5 @@
             "dev-main": "1.17.x-dev"
         }
     },
-    "homepage": "http://farah.slothsoft.net/modules/core",
-    "config": {
-        "platform": {
-            "php": "8.2"
-        }
-    }
+    "homepage": "http://farah.slothsoft.net/modules/core"
 }

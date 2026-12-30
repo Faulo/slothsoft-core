@@ -109,7 +109,7 @@ The MariaDB integration test expects `db:3306`, with `db` as the database name, 
 
 The local development environment should provide the Composer development extensions. If an optional extension or platform feature is unavailable, affected tests may be skipped or impossible to run locally. Skipped tests should be treated as intentionally skipped unless the task is specifically about test skipping.
 
-Use `.editorconfig` for coding style. Run PHPUnit 10 and PHPStan in DDEV as described in [AGENTS.md](AGENTS.md).
+Use `.editorconfig` for coding style. Run PHPUnit and PHPStan in DDEV as described in [AGENTS.md](AGENTS.md). The suite supports PHPUnit 10 through 13. During `composer update`, Composer selects a version compatible with the active PHP runtime.
 
 ## Installation
 

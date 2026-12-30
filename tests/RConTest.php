@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 final class RConTest extends TestCase {
     public function testNegativePacketLengthIsRejected(): void {
         $sut = $this->getMockBuilder(RCon::class)->disableOriginalConstructor()->onlyMethods(['getLong'])->getMock();
-        $sut->method('getLong')->willReturn(-1);
+        $sut->expects($this->once())->method('getLong')->willReturn(-1);
         foreach (['socket' => fopen('php://temp', 'w+'), 'requestId' => 0] as $name => $value) {
             $property = new \ReflectionProperty(RCon::class, $name);
             $property->setValue($sut, $value);

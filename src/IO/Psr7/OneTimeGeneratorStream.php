@@ -83,10 +83,7 @@ final class OneTimeGeneratorStream implements StreamInterface {
         return 'OneTimeGeneratorStream';
     }
     
-    /**
-     * @return null
-     */
-    public function getSize() {
+    public function getSize(): ?int {
         return null;
     }
     

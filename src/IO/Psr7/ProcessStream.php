@@ -65,7 +65,7 @@ final class ProcessStream implements StreamInterface {
     /**
      * @return void
      */
-    public function close() {
+    public function close(): void {
         if ($this->handle !== null) {
             pclose($this->handle);
             $this->handle = null;
@@ -86,7 +86,9 @@ final class ProcessStream implements StreamInterface {
      * @return ?array<mixed>
      */
     public function getMetadata(?string $key = null): ?array {
-        return $key === null ? [] : null;
+        return $key === null
+            ? []
+            : null;
     }
     
     /**
@@ -107,10 +109,7 @@ final class ProcessStream implements StreamInterface {
         return $this->getContents();
     }
     
-    /**
-     * @return null
-     */
-    public function getSize() {
+    public function getSize(): ?int {
         return null;
     }
     

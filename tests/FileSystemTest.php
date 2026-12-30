@@ -38,7 +38,7 @@ class FileSystemTest extends TestCase {
             file_put_contents($directory . '/one.bin', 'x');
             
             $childKey = FileSystem::generateStorageKey($childDirectory);
-            $storage = $this->createMock(EphemeralStorageInterface::class);
+            $storage = $this->createStub(EphemeralStorageInterface::class);
             $storage->method('retrieveXML')->willReturnCallback(static function (string $key, int $modifyTime, ?DOMDocument $document) use ($childKey, $childSize): ?DOMElement {
                 if (explode('#', $key, 2)[0] !== $childKey) {
                     return null;

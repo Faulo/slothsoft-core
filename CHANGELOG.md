@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.5] - 2026-12-31
+
+### Fixed
+
+- Cast `LeanElement` attribute values to strings when writing to the DOM, preserving their original types in the element.
+- Specify the child type of `LeanElement` sequences for PHPStan with native DS v2.
+
 ## [1.17.4] - 2026-12-30
 
 ### Changed
@@ -810,7 +817,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.4...HEAD
+[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.5...HEAD
+[1.17.5]: https://github.com/Faulo/slothsoft-core/compare/1.17.4...1.17.5
 [1.17.4]: https://github.com/Faulo/slothsoft-core/compare/1.17.3...1.17.4
 [1.17.3]: https://github.com/Faulo/slothsoft-core/compare/1.17.2...1.17.3
 [1.17.2]: https://github.com/Faulo/slothsoft-core/compare/1.17.1...1.17.2

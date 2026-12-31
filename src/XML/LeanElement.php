@@ -5,8 +5,11 @@ namespace Slothsoft\Core\XML;
 
 use DOMDocument;
 use DOMElement;
+use DOMException;
+use DOMNode;
 use DOMNodeList;
 use Ds\Seq;
+use InvalidArgumentException;
 use Slothsoft\Core\IO\Writable\DOMWriterInterface;
 use Slothsoft\Core\IO\Writable\Traits\DOMWriterDocumentFromElementTrait;
 
@@ -20,7 +23,7 @@ final class LeanElement implements DOMWriterInterface {
     use DOMWriterDocumentFromElementTrait;
     
     /**
-     * @param DOMNodeList<\DOMNode> $domNodeList
+     * @param DOMNodeList<DOMNode> $domNodeList
      * @return list<LeanElement>
      */
     public static function createTreeListFromDOMNodeList(DOMNodeList $domNodeList): array {
@@ -34,30 +37,22 @@ final class LeanElement implements DOMWriterInterface {
     }
     
     /**
-     * @param DOMDocument $domDocument
-     * @return LeanElement
-     * @throws \InvalidArgumentException
+     * @throws InvalidArgumentException
      */
     public static function createTreeFromDOMDocument(DOMDocument $domDocument): LeanElement {
         $element = $domDocument->documentElement;
         if ($element === null) {
-            throw new \InvalidArgumentException('The document has no document element.');
+            throw new InvalidArgumentException('The document has no document element.');
         }
         return self::createTreeFromDOMElement($element);
     }
     
-    /**
-     * @param DOMElement $domElement
-     * @return LeanElement
-     */
     public static function createTreeFromDOMElement(DOMElement $domElement): LeanElement {
         return self::createOneFromDOMElement($domElement, self::createTreeListFromDOMNodeList($domElement->childNodes));
     }
     
     /**
-     * @param DOMElement $element
-     * @param array<mixed> $children
-     * @return LeanElement
+     * @param array<LeanElement> $children
      */
     public static function createOneFromDOMElement(DOMElement $element, array $children = []): LeanElement {
         $tag = $element->localName ?? $element->tagName;
@@ -69,10 +64,8 @@ final class LeanElement implements DOMWriterInterface {
     }
     
     /**
-     * @param string $tag
-     * @param array<mixed> $attributes
-     * @param iterable<mixed> $children
-     * @return LeanElement
+     * @param array<string, mixed> $attributes
+     * @param iterable<LeanElement> $children
      */
     public static function createOneFromArray(string $tag, array $attributes, iterable $children = []): LeanElement {
         return new LeanElement($tag, $attributes, $children instanceof Seq
@@ -81,7 +74,8 @@ final class LeanElement implements DOMWriterInterface {
     }
     
     /**
-     * @param array<mixed> $attributes
+     * @param array<string, mixed> $attributes
+     * @param Seq<LeanElement> $children
      */
     private function __construct(
         private string $tag,
@@ -90,72 +84,40 @@ final class LeanElement implements DOMWriterInterface {
     ) {
     }
     
-    /**
-     *
-     * @return string
-     */
     public function getTag(): string {
         return $this->tag;
     }
     
-    /**
-     *
-     * @param string $key
-     * @return bool
-     */
     public function hasAttribute(string $key): bool {
         return isset($this->attributes[$key]);
     }
     
-    /**
-     *
-     * @param string $key
-     * @param mixed $default
-     * @return mixed
-     */
-    public function getAttribute(string $key, $default = null) {
+    public function getAttribute(string $key, mixed $default = null): mixed {
         return $this->attributes[$key] ?? $default;
     }
     
-    /**
-     *
-     * @param string $key
-     * @param mixed $val
-     * @return void
-     */
-    public function setAttribute(string $key, $val): void {
+    public function setAttribute(string $key, mixed $val): void {
         $this->attributes[$key] = $val;
     }
     
     /**
-     *
-     * @return array<mixed>
+     * @return array<string, mixed>
      */
     public function getAttributes(): array {
         return $this->attributes;
     }
     
-    /**
-     *
-     * @param LeanElement $child
-     * @return void
-     */
     public function appendChild(LeanElement $child): void {
         $this->children[] = $child;
     }
     
     /**
-     *
-     * @return LeanElement[]
+     * @return iterable<int, LeanElement>
      */
     public function getChildren(): iterable {
         return $this->children;
     }
     
-    /**
-     * @param string $tag
-     * @return ?LeanElement
-     */
     public function getChildByTag(string $tag): ?LeanElement {
         foreach ($this->children as $child) {
             if ($child->getTag() === $tag) {
@@ -166,13 +128,12 @@ final class LeanElement implements DOMWriterInterface {
     }
     
     /**
-     * @param DOMDocument $targetDoc
-     * @return DOMElement
+     * @throws DOMException
      */
     public function toElement(DOMDocument $targetDoc): DOMElement {
         $element = $targetDoc->createElement($this->tag);
         foreach ($this->attributes as $key => $val) {
-            $element->setAttribute($key, $val);
+            $element->setAttribute($key, (string) $val);
         }
         foreach ($this->children as $child) {
             $element->appendChild($child->toElement($targetDoc));
@@ -181,8 +142,7 @@ final class LeanElement implements DOMWriterInterface {
     }
     
     /**
-     * @param array<mixed> $attributes
-     * @return LeanElement
+     * @param array<string, mixed> $attributes
      */
     public function withAttributes(array $attributes): LeanElement {
         $ret = clone $this;
@@ -193,7 +153,7 @@ final class LeanElement implements DOMWriterInterface {
     }
     
     /**
-     * @return array<mixed>
+     * @return array{string, array<string, mixed>, array<int, LeanElement>}
      */
     public function __serialize(): array {
         return [
@@ -204,8 +164,7 @@ final class LeanElement implements DOMWriterInterface {
     }
     
     /**
-     * @param array<mixed> $data
-     * @return void
+     * @param array{0?: string, 1?: array<string, mixed>, 2?: array<int, LeanElement>} $data
      */
     public function __unserialize(array $data): void {
         $this->tag = (string) ($data[0] ?? '');

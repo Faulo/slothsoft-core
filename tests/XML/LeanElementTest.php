@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\XML;
 
+use DOMDocument;
 use Ds\Seq;
 use PHPUnit\Framework\TestCase;
 
@@ -12,6 +13,26 @@ use PHPUnit\Framework\TestCase;
  * @see LeanElement
  */
 class LeanElementTest extends TestCase {
+    
+    public function testAttributeValuesAndDefaultsKeepTheirTypes(): void {
+        $element = LeanElement::createOneFromArray('root', []);
+        $element->setAttribute('count', 0);
+        
+        $this->assertSame(0, $element->getAttribute('count', false));
+        $this->assertFalse($element->getAttribute('missing', false));
+        $this->assertNull($element->getAttribute('missing'));
+    }
+    
+    public function testNumericAttributesBecomeStringsOnlyInTheDom(): void {
+        $attributes = ['position' => 0, 'size' => 2.5];
+        $element = LeanElement::createOneFromArray('image', $attributes);
+        
+        $node = $element->toElement(new DOMDocument());
+        
+        $this->assertSame('0', $node->getAttribute('position'));
+        $this->assertSame('2.5', $node->getAttribute('size'));
+        $this->assertSame($attributes, $element->getAttributes());
+    }
     
     public function testSuppliedSequenceRemainsSharedWhenAppendingChildren(): void {
         $first = LeanElement::createOneFromArray('first', []);
@@ -113,7 +134,7 @@ class LeanElementTest extends TestCase {
     
     public function testCreateTreeRejectsEmptyDocument(): void {
         $this->expectException(\InvalidArgumentException::class);
-        LeanElement::createTreeFromDOMDocument(new \DOMDocument());
+        LeanElement::createTreeFromDOMDocument(new DOMDocument());
     }
     
 }

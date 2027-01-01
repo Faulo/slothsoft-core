@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.0] - 2027-01-01
+
+### Added
+
+- Stream wrappers can implement `FlushableStreamWrapperInterface` to handle `fflush()`. Existing wrappers without this interface continue to work and flushing them succeeds without further action.
+
+### Fixed
+
+- `StreamWrapperRegistrar` now forwards flushes to resource-backed streams and reports failures. On PHP 8.6, successful `file_put_contents()` writes and appends return the byte count again.
+
 ## [1.17.5] - 2026-12-31
 
 ### Fixed
@@ -817,7 +827,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.17.5...HEAD
+[unreleased]: https://github.com/Faulo/slothsoft-core/compare/1.18.0...HEAD
+[1.18.0]: https://github.com/Faulo/slothsoft-core/compare/1.17.5...1.18.0
 [1.17.5]: https://github.com/Faulo/slothsoft-core/compare/1.17.4...1.17.5
 [1.17.4]: https://github.com/Faulo/slothsoft-core/compare/1.17.3...1.17.4
 [1.17.3]: https://github.com/Faulo/slothsoft-core/compare/1.17.2...1.17.3

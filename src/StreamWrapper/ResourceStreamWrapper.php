@@ -3,7 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Core\StreamWrapper;
 
-class ResourceStreamWrapper implements StreamWrapperInterface {
+class ResourceStreamWrapper implements FlushableStreamWrapperInterface {
     
     /** @var resource */
     private $handle;
@@ -48,7 +48,9 @@ class ResourceStreamWrapper implements StreamWrapperInterface {
      * @return string|false
      */
     public function stream_read(int $count) {
-        return $count > 0 ? fread($this->handle, $count) : '';
+        return $count > 0
+            ? fread($this->handle, $count)
+            : '';
     }
     
     /**
@@ -57,6 +59,10 @@ class ResourceStreamWrapper implements StreamWrapperInterface {
      */
     public function stream_write(string $data) {
         return fwrite($this->handle, $data);
+    }
+    
+    public function stream_flush(): bool {
+        return fflush($this->handle);
     }
     
     /**

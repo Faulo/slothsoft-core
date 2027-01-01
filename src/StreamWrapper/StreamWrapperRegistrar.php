@@ -5,7 +5,7 @@ namespace Slothsoft\Core\StreamWrapper;
 
 use LogicException;
 
-final class StreamWrapperRegistrar implements StreamWrapperInterface {
+final class StreamWrapperRegistrar implements FlushableStreamWrapperInterface {
     
     /** @var array<mixed> */
     private static array $factories = [];
@@ -152,6 +152,13 @@ final class StreamWrapperRegistrar implements StreamWrapperInterface {
      */
     public function stream_write(string $data) {
         return $this->getStream()->stream_write($data);
+    }
+    
+    public function stream_flush(): bool {
+        $stream = $this->getStream();
+        return $stream instanceof FlushableStreamWrapperInterface
+            ? $stream->stream_flush()
+            : true;
     }
     
     /**
